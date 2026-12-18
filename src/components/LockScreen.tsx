@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Delete, Fingerprint, Lock } from 'lucide-react';
 import { verifyPin } from '../utils/crypto';
+import { DevelopedBy } from './DevelopedBy';
 
 interface LockScreenProps {
   pinHash?: string;
@@ -115,6 +116,8 @@ export function LockScreen({ pinHash, pinSalt, biometricEnabled, onUnlock }: Loc
             <Delete className="w-5 h-5" />
           </button>
         </div>
+
+        <DevelopedBy className="mt-8" />
       </div>
     </div>
   );

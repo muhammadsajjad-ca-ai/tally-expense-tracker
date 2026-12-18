@@ -1,3 +1,4 @@
+import { DEVELOPER_CREDIT, DEVELOPER_DOMAIN, DEVELOPER_NAME, DEVELOPER_URL } from './brand';
 import { jsPDF } from 'jspdf';
 import type { Account, Budget, Category, CurrencyCode, Transaction } from '../types';
 import { formatMoney } from '../data/currencies';
@@ -235,10 +236,22 @@ export function exportMonthlyPDFReport(params: {
     y += 5.5;
   }
 
-  // Footer
-  doc.setFontSize(7.5);
-  doc.setTextColor(148, 163, 184);
-  doc.text('Generated offline by Tally — Personal Income & Expense Tracker', 15, 290);
+  // Footer on every page: app line (left), developer credit with link (right), page number
+  doc.setProperties({ creator: `Tally — ${DEVELOPER_CREDIT}`, author: DEVELOPER_NAME });
+  const pageCount = doc.getNumberOfPages();
+  for (let p = 1; p <= pageCount; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(226, 232, 240);
+    doc.line(15, 285, 195, 285);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(148, 163, 184);
+    doc.text(`Generated offline by Tally — Expense Tracker  ·  Page ${p} of ${pageCount}`, 15, 290);
+    const credit = `${DEVELOPER_CREDIT}  ·  ${DEVELOPER_DOMAIN}`;
+    doc.setTextColor(15, 118, 110);
+    const w = doc.getTextWidth(credit);
+    doc.textWithLink(credit, 195 - w, 290, { url: DEVELOPER_URL });
+  }
 
   const safeName = periodLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   doc.save(`tally-summary-${safeName}.pdf`);

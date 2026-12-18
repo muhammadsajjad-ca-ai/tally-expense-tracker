@@ -62,6 +62,17 @@ import { OnboardingView } from './components/OnboardingView';
 import { LockScreen } from './components/LockScreen';
 import { UndoToast } from './components/UndoToast';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { WelcomeGate } from './components/WelcomeGate';
+import { DevelopedBy } from './components/DevelopedBy';
+
+const WELCOME_KEY = 'tally-welcome-seen';
+function hasSeenWelcomeThisSession(): boolean {
+  try {
+    return sessionStorage.getItem(WELCOME_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -69,6 +80,14 @@ export default function App() {
   const [data, setData] = useState<AppData | null>(null);
   const [loading, setLoading] = useState(true);
   const [locked, setLocked] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(() => !hasSeenWelcomeThisSession());
+  const enterApp = useCallback(() => {
+    try {
+      sessionStorage.setItem(WELCOME_KEY, '1');
+    } catch {}
+    setShowWelcome(false);
+    window.scrollTo(0, 0);
+  }, []);
 
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [moreSection, setMoreSection] = useState<MoreSection>('menu');
@@ -683,6 +702,10 @@ export default function App() {
     );
   }
 
+  if (showWelcome) {
+    return <WelcomeGate profileName={data.settings.profileName} onEnter={enterApp} />;
+  }
+
   if (!data.settings.hasCompletedOnboarding) {
     return <OnboardingView onComplete={handleOnboardingComplete} />;
   }
@@ -807,6 +830,7 @@ export default function App() {
           <p className="px-2 text-[11px] text-[var(--color-text-secondary)] leading-snug">
             {t(lang, 'offlineNote')}
           </p>
+          <DevelopedBy className="px-2" />
         </div>
       </aside>
 

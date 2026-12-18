@@ -1,3 +1,4 @@
+import { DEVELOPER_CREDIT, DEVELOPER_URL } from './brand';
 import type { CurrencyCode } from '../types';
 import { formatMoney } from '../data/currencies';
 import type { DetailedSummary } from './finance';
@@ -43,6 +44,6 @@ export function buildWhatsAppSummaryText(
     }
   }
 
-  lines.push(``, `_Tracked privately with Tally_`);
+  lines.push(``, `_Tracked privately with Tally_`, `_${DEVELOPER_CREDIT} · ${DEVELOPER_URL}_`);
   return lines.join('\n');
 }

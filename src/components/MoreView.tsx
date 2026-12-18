@@ -56,6 +56,7 @@ import { decryptJSON, encryptJSON, hashPin } from '../utils/crypto';
 import { isBackupOverdue, isRatesStale } from '../utils/fx';
 import { t } from '../utils/i18n';
 import { EMPTY_PROFILE_PATCH, getProfileDisplayName, hasProfileData } from '../utils/profile';
+import { DevelopedBy } from './DevelopedBy';
 import {
   type AutoBackupMeta,
   createAutoBackup,
@@ -1121,6 +1122,7 @@ export function MoreView({
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           {t(lang, 'offlineNote')}
         </p>
+        <DevelopedBy className="mt-1" />
       </div>
 
       {/* Quick language switcher right on More */}

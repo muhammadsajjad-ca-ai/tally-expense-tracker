@@ -8,6 +8,7 @@ import type { AccountType, AppLanguage, Category, CurrencyCode, ProfileGoal } fr
 import { CategoryIcon } from './CategoryIcon';
 import { BankPicker } from './BankPicker';
 import { FlagBadge } from './FlagBadge';
+import { DevelopedBy } from './DevelopedBy';
 
 interface OnboardingViewProps {
   onComplete: (config: {
@@ -407,6 +408,9 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
           <ShieldCheck className="w-3.5 h-3.5" />
           Offline-first · Your data stays on this device.
         </p>
+        <div className="mt-2 text-center">
+          <DevelopedBy />
+        </div>
       </div>
     </div>
   );
