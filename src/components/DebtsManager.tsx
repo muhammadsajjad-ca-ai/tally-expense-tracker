@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Plus, Search, Trash2, X } from 'lucide-react';
 import type { AppData, CurrencyCode, DebtRecord } from '../types';
-import { CURRENCY_MAP } from '../data/currencies';
 import { todayISO } from '../utils/finance';
 import { AmountPair } from './AmountPair';
+import { EmptyStateIllustration } from './EmptyStateIllustration';
 
 interface DebtsManagerProps {
   data: AppData;
@@ -63,8 +63,8 @@ export function DebtsManager({ data, onSaveDebt, onDeleteDebt }: DebtsManagerPro
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Debts &amp; Loans</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h2 className="text-lg font-bold text-[var(--color-text)]">Debts &amp; Loans</h2>
+          <p className="text-xs text-[var(--color-text-secondary)]">
             Track money you owe and money owed to you, with due dates and partial payments.
           </p>
         </div>
@@ -81,7 +81,7 @@ export function DebtsManager({ data, onSaveDebt, onDeleteDebt }: DebtsManagerPro
               note: '',
             })
           }
-          className="min-h-[40px] px-4 rounded-xl bg-teal-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+          className="tally-press min-h-[40px] px-4 rounded-xl tally-btn-primary text-xs font-semibold inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           Add record
@@ -90,51 +90,54 @@ export function DebtsManager({ data, onSaveDebt, onDeleteDebt }: DebtsManagerPro
 
       {/* Summary totals */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4">
-          <span className="text-xs text-slate-500 dark:text-slate-400">Owed to me</span>
-          <div className="mt-1 text-xl font-bold text-teal-700 dark:text-teal-400">
+        <div className="tally-card p-4">
+          <span className="text-xs text-[var(--color-text-secondary)]">Owed to me</span>
+          <div className="mt-1 text-xl font-bold tally-text-income">
             <AmountPair amount={totalOwed} currency={displayCur} displayCurrency={displayCur} usdRates={settings.usdRates} inline />
           </div>
         </div>
-        <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4">
-          <span className="text-xs text-slate-500 dark:text-slate-400">Money I owe</span>
-          <div className="mt-1 text-xl font-bold text-rose-700 dark:text-rose-400">
+        <div className="tally-card p-4">
+          <span className="text-xs text-[var(--color-text-secondary)]">Money I owe</span>
+          <div className="mt-1 text-xl font-bold tally-text-expense">
             <AmountPair amount={totalOwe} currency={displayCur} displayCurrency={displayCur} usdRates={settings.usdRates} inline />
           </div>
         </div>
       </div>
 
       {/* Search & date-range filter */}
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-3 flex flex-wrap gap-2">
+      <div className="tally-card p-3 flex flex-wrap gap-2">
         <div className="relative flex-1 min-w-[160px]">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <Search className="w-3.5 h-3.5 text-[var(--color-text-secondary)] absolute start-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search person or note..."
-            className="w-full min-h-[40px] pl-8 pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+            className="w-full min-h-[40px] ps-8 pe-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs text-[var(--color-text)]"
           />
         </div>
         <select
           aria-label="Filter debt direction"
           value={dirFilter}
           onChange={(e) => setDirFilter(e.target.value as 'all' | 'owe' | 'owed_to_me')}
-          className="min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+          className="min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs text-[var(--color-text)]"
         >
           <option value="all">All</option>
           <option value="owed_to_me">Owed to me</option>
           <option value="owe">I owe</option>
         </select>
-        <input type="date" aria-label="Due date from" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="min-h-[40px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono" />
-        <input type="date" aria-label="Due date to" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="min-h-[40px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono" />
+        <input type="date" aria-label="Due date from" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="min-h-[40px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-mono text-[var(--color-text)]" />
+        <input type="date" aria-label="Due date to" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="min-h-[40px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-mono text-[var(--color-text)]" />
       </div>
 
       {/* List */}
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+      <div className="tally-card divide-y divide-[var(--color-border)] overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-10 text-center text-xs text-slate-500">
-            No matching debt or loan records.
+          <div className="p-10 text-center">
+            <EmptyStateIllustration kind="debts" className="w-28 h-24 mb-2" />
+            <p className="text-xs font-medium text-[var(--color-text-secondary)]">
+              No matching debt or loan records.
+            </p>
           </div>
         ) : (
           filtered.map((d) => {
@@ -144,14 +147,14 @@ export function DebtsManager({ data, onSaveDebt, onDeleteDebt }: DebtsManagerPro
               <div key={d.id} className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">{d.person}</span>
+                    <span className="text-sm font-semibold text-[var(--color-text)] truncate">{d.person}</span>
                     {d.settled && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 dark:text-teal-400">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium tally-text-income">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Settled
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <div className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">
                     {d.direction === 'owed_to_me' ? 'Owes you' : 'You owe'} · Due {d.dueDate}
                     {isOverdue ? ' · Overdue' : ''}
                     {d.note ? ` · ${d.note}` : ''}
@@ -166,10 +169,10 @@ export function DebtsManager({ data, onSaveDebt, onDeleteDebt }: DebtsManagerPro
                     manualOverrides={settings.manualRateOverrides}
                     className={`text-sm font-bold ${
                       d.settled
-                        ? 'text-slate-400 line-through'
+                        ? 'text-[var(--color-text-secondary)] line-through'
                         : d.direction === 'owed_to_me'
-                          ? 'text-teal-700 dark:text-teal-400'
-                          : 'text-rose-700 dark:text-rose-400'
+                          ? 'tally-text-income'
+                          : 'tally-text-expense'
                     }`}
                   />
                   {!d.settled && (
@@ -179,12 +182,12 @@ export function DebtsManager({ data, onSaveDebt, onDeleteDebt }: DebtsManagerPro
                         setPayDebtId(d.id);
                         setPayAmount(String(rem));
                       }}
-                      className="min-h-[34px] px-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold hover:bg-teal-50 hover:text-teal-800"
+                      className="min-h-[34px] px-2.5 rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)] text-[11px] font-semibold text-[var(--color-text)] hover:bg-[var(--color-primary-soft)]/50 hover:text-[var(--color-primary-text)]"
                     >
                       Pay
                     </button>
                   )}
-                  <button type="button" onClick={() => setEditing(d)} className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline min-h-[34px]">
+                  <button type="button" onClick={() => setEditing(d)} className="text-xs font-semibold tally-text-primary hover:underline min-h-[34px]">
                     Edit
                   </button>
                 </div>
@@ -196,55 +199,66 @@ export function DebtsManager({ data, onSaveDebt, onDeleteDebt }: DebtsManagerPro
 
       {/* Add/Edit Modal */}
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="Edit debt record">
-          <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200 dark:border-slate-800 p-5 space-y-3 shadow-xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4 animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit debt record"
+          onClick={() => setEditing(null)}
+        >
+          <form
+            onSubmit={submit}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-[var(--color-surface-elevated)] border border-[var(--color-border)] p-5 space-y-3"
+            style={{ boxShadow: 'var(--shadow-elevated)' }}
+          >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">{editing.id ? 'Edit record' : 'New debt or loan'}</h3>
-              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-500">
+              <h3 className="text-base font-semibold text-[var(--color-text)]">{editing.id ? 'Edit record' : 'New debt or loan'}</h3>
+              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="min-w-[36px] min-h-[36px] rounded-lg inline-flex items-center justify-center text-[var(--color-text-secondary)] hover:bg-[var(--color-bg)]">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
               {(['owed_to_me', 'owe'] as const).map((dir) => (
                 <button
                   key={dir}
                   type="button"
                   onClick={() => setEditing((d) => ({ ...d, direction: dir }))}
                   className={`min-h-[36px] rounded-lg text-xs font-semibold ${
-                    editing.direction === dir ? 'bg-white dark:bg-[#161B22] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'
+                    editing.direction === dir ? 'tally-nav-active' : 'text-[var(--color-text-secondary)]'
                   }`}
                 >
                   {dir === 'owed_to_me' ? 'Owed to me' : 'I owe'}
                 </button>
               ))}
             </div>
-            <input type="text" required placeholder="Person or lender name" value={editing.person ?? ''} onChange={(e) => setEditing((d) => ({ ...d, person: e.target.value }))} className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm" />
+            <input type="text" required placeholder="Person or lender name" value={editing.person ?? ''} onChange={(e) => setEditing((d) => ({ ...d, person: e.target.value }))} className="w-full min-h-[42px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-sm text-[var(--color-text)]" />
             <div className="grid grid-cols-2 gap-2">
-              <input type="number" required min="0.01" step="any" placeholder="Amount" value={editing.amount || ''} onChange={(e) => setEditing((d) => ({ ...d, amount: Number(e.target.value) }))} className="min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm font-mono tabular-nums" />
-              <select value={editing.currency ?? displayCur} onChange={(e) => setEditing((d) => ({ ...d, currency: e.target.value as CurrencyCode }))} className="min-h-[42px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs">
+              <input type="number" required min="0.01" step="any" placeholder="Amount" value={editing.amount || ''} onChange={(e) => setEditing((d) => ({ ...d, amount: Number(e.target.value) }))} className="min-h-[42px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-sm font-mono tabular-nums text-[var(--color-text)]" />
+              <select value={editing.currency ?? displayCur} onChange={(e) => setEditing((d) => ({ ...d, currency: e.target.value as CurrencyCode }))} className="min-h-[42px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-semibold text-[var(--color-text)]">
                 {Array.from(new Set([...settings.enabledCurrencies, editing.currency ?? displayCur])).map((code) => (
-                  <option key={code} value={code}>{CURRENCY_MAP[code]?.flag ?? '💱'} {code}</option>
+                  <option key={code} value={code}>{code}</option>
                 ))}
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[11px] text-slate-500 mb-1">Due date</label>
-                <input type="date" value={editing.dueDate ?? todayISO()} onChange={(e) => setEditing((d) => ({ ...d, dueDate: e.target.value }))} className="w-full min-h-[42px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono" />
+                <label className="block text-[11px] text-[var(--color-text-secondary)] mb-1">Due date</label>
+                <input type="date" value={editing.dueDate ?? todayISO()} onChange={(e) => setEditing((d) => ({ ...d, dueDate: e.target.value }))} className="w-full min-h-[42px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-mono text-[var(--color-text)]" />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-500 mb-1">Paid so far</label>
-                <input type="number" min="0" step="any" value={editing.paidAmount ?? 0} onChange={(e) => setEditing((d) => ({ ...d, paidAmount: Number(e.target.value) }))} className="w-full min-h-[42px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono tabular-nums" />
+                <label className="block text-[11px] text-[var(--color-text-secondary)] mb-1">Paid so far</label>
+                <input type="number" min="0" step="any" value={editing.paidAmount ?? 0} onChange={(e) => setEditing((d) => ({ ...d, paidAmount: Number(e.target.value) }))} className="w-full min-h-[42px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-mono tabular-nums text-[var(--color-text)]" />
               </div>
             </div>
-            <input type="text" placeholder="Optional note" value={editing.note ?? ''} onChange={(e) => setEditing((d) => ({ ...d, note: e.target.value }))} className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs" />
+            <input type="text" placeholder="Optional note" value={editing.note ?? ''} onChange={(e) => setEditing((d) => ({ ...d, note: e.target.value }))} className="w-full min-h-[42px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs text-[var(--color-text)]" />
             <div className="flex items-center gap-2">
               {editing.id && (
-                <button type="button" onClick={() => { onDeleteDebt(editing.id!); setEditing(null); }} aria-label="Delete debt record" className="min-h-[42px] px-3 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">
+                <button type="button" onClick={() => { onDeleteDebt(editing.id!); setEditing(null); }} aria-label="Delete debt record" className="min-h-[42px] px-3 rounded-xl text-[var(--color-danger-text)] hover:bg-[var(--color-danger-soft)]">
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}
-              <button type="submit" className="flex-1 min-h-[42px] rounded-xl bg-teal-700 text-white text-sm font-semibold">Save</button>
+              <button type="submit" className="flex-1 min-h-[42px] rounded-xl tally-btn-primary tally-press text-sm font-semibold">Save</button>
             </div>
           </form>
         </div>
@@ -252,7 +266,13 @@ export function DebtsManager({ data, onSaveDebt, onDeleteDebt }: DebtsManagerPro
 
       {/* Partial payment modal */}
       {payDebtId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="Record payment">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4 animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Record payment"
+          onClick={() => setPayDebtId(null)}
+        >
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -264,13 +284,15 @@ export function DebtsManager({ data, onSaveDebt, onDeleteDebt }: DebtsManagerPro
               }
               setPayDebtId(null);
             }}
-            className="w-full max-w-xs rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200 dark:border-slate-800 p-5 space-y-3 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs rounded-2xl bg-[var(--color-surface-elevated)] border border-[var(--color-border)] p-5 space-y-3"
+            style={{ boxShadow: 'var(--shadow-elevated)' }}
           >
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">Record payment</h3>
-            <input type="number" required min="0.01" step="any" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} className="w-full min-h-[46px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-lg font-mono font-semibold tabular-nums" />
+            <h3 className="text-base font-semibold text-[var(--color-text)]">Record payment</h3>
+            <input type="number" required min="0.01" step="any" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} className="w-full min-h-[46px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-lg font-mono font-semibold tabular-nums text-[var(--color-text)]" />
             <div className="flex gap-2">
-              <button type="button" onClick={() => setPayDebtId(null)} className="flex-1 min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium">Cancel</button>
-              <button type="submit" className="flex-1 min-h-[42px] rounded-xl bg-teal-700 text-white text-xs font-semibold">Record</button>
+              <button type="button" onClick={() => setPayDebtId(null)} className="flex-1 min-h-[42px] rounded-xl border border-[var(--color-border)] text-xs font-medium text-[var(--color-text)]">Cancel</button>
+              <button type="submit" className="flex-1 min-h-[42px] rounded-xl tally-btn-primary tally-press text-xs font-semibold">Record</button>
             </div>
           </form>
         </div>

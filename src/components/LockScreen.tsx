@@ -50,13 +50,13 @@ export function LockScreen({ pinHash, pinSalt, biometricEnabled, onUnlock }: Loc
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0D1117] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
       <div className="w-full max-w-xs text-center">
-        <div className="w-12 h-12 mx-auto rounded-2xl bg-teal-700/10 text-teal-700 dark:bg-teal-500/15 dark:text-teal-400 flex items-center justify-center mb-4">
+        <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary-text)] flex items-center justify-center mb-4">
           <Lock className="w-6 h-6" />
         </div>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Tally is locked</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <h1 className="text-xl font-bold text-[var(--color-text)]">Tally is locked</h1>
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
           Enter your 4-digit PIN to continue
         </p>
 
@@ -66,15 +66,15 @@ export function LockScreen({ pinHash, pinSalt, biometricEnabled, onUnlock }: Loc
               key={i}
               className={`w-3.5 h-3.5 rounded-full transition-colors ${
                 i < digits.length
-                  ? 'bg-teal-700 dark:bg-teal-400'
-                  : 'bg-slate-300 dark:bg-slate-700'
+                  ? 'bg-[var(--color-primary)]'
+                  : 'bg-[var(--color-border)]'
               }`}
             />
           ))}
         </div>
 
         {error && (
-          <p className="mt-3 text-xs font-medium text-rose-600 dark:text-rose-400" role="alert">
+          <p className="mt-3 text-xs font-medium text-[var(--color-danger-text)]" role="alert">
             {error}
           </p>
         )}
@@ -85,7 +85,7 @@ export function LockScreen({ pinHash, pinSalt, biometricEnabled, onUnlock }: Loc
               key={n}
               type="button"
               onClick={() => handleDigit(n)}
-              className="h-14 rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200 dark:border-slate-800 text-xl font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.97] transition-all tabular-nums"
+              className="tally-card tally-press h-14 rounded-2xl text-xl font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] tabular-nums"
             >
               {n}
             </button>
@@ -95,14 +95,14 @@ export function LockScreen({ pinHash, pinSalt, biometricEnabled, onUnlock }: Loc
             onClick={handleBiometric}
             disabled={!biometricEnabled}
             aria-label="Unlock with biometrics"
-            className="h-14 rounded-2xl flex items-center justify-center text-teal-700 dark:text-teal-400 disabled:opacity-25 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
+            className="h-14 rounded-2xl flex items-center justify-center tally-text-primary disabled:opacity-25 hover:bg-[var(--color-surface)] transition-colors"
           >
             <Fingerprint className="w-6 h-6" />
           </button>
           <button
             type="button"
             onClick={() => handleDigit('0')}
-            className="h-14 rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200 dark:border-slate-800 text-xl font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.97] transition-all tabular-nums"
+            className="tally-card tally-press h-14 rounded-2xl text-xl font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] tabular-nums"
           >
             0
           </button>
@@ -110,7 +110,7 @@ export function LockScreen({ pinHash, pinSalt, biometricEnabled, onUnlock }: Loc
             type="button"
             onClick={() => setDigits((d) => d.slice(0, -1))}
             aria-label="Backspace"
-            className="h-14 rounded-2xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
+            className="h-14 rounded-2xl flex items-center justify-center text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)] transition-colors"
           >
             <Delete className="w-5 h-5" />
           </button>

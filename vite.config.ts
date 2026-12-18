@@ -7,12 +7,14 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
         injectRegister: null,
+        manifest: false,
         includeAssets: [
           'favicon.ico',
           'icon.svg',
@@ -20,59 +22,12 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'manifest.webmanifest',
         ],
-        manifest: {
-          id: '/',
-          name: 'Tally — Personal Finance',
-          short_name: 'Tally',
-          description: 'Fast, offline-first personal income and expense tracker.',
-          theme_color: '#0F766E',
-          background_color: '#F6F7F9',
-          display: 'standalone',
-          orientation: 'portrait-primary',
-          start_url: '/',
-          scope: '/',
-          icons: [
-            {
-              src: '/pwa-192x192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/pwa-maskable-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-          ],
-          shortcuts: [
-            {
-              name: 'Add expense',
-              short_name: 'Expense',
-              description: 'Log a new expense right away',
-              url: '/?action=add-expense',
-              icons: [{src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png'}],
-            },
-            {
-              name: 'Add income',
-              short_name: 'Income',
-              description: 'Log a new income entry',
-              url: '/?action=add-income',
-              icons: [{src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png'}],
-            },
-          ],
-        },
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,webmanifest}'],
-          navigateFallback: '/index.html',
+          navigateFallback: 'index.html',
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,

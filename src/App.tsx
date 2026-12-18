@@ -317,7 +317,7 @@ export default function App() {
       try {
         new Notification('Tally Reminder', {
           body: messages.join(' · '),
-          icon: '/pwa-192x192.png',
+          icon: './pwa-192x192.png',
         });
       } catch {}
       commit((prev) => ({
@@ -676,7 +676,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <img src="/icon.svg" alt="Tally" className="w-10 h-10 rounded-xl" />
+          <img src="./icon.svg" alt="Tally" className="w-10 h-10 rounded-xl" />
           <p className="text-xs font-medium text-[var(--color-text-secondary)]">Loading your ledger…</p>
         </div>
       </div>
@@ -726,7 +726,7 @@ export default function App() {
       <aside className="hidden md:flex md:flex-col md:w-60 md:shrink-0 md:sticky md:top-0 md:h-screen border-e border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-5 no-print">
         <div className="flex items-center justify-between px-2 mb-5">
           <div className="flex items-center gap-2.5">
-            <img src="/icon.svg" alt="Tally logo" className="w-8 h-8 rounded-lg" />
+            <img src="./icon.svg" alt="Tally logo" className="w-8 h-8 rounded-lg" />
             <span className="font-display font-bold text-lg tracking-tight text-[var(--color-text)]">
               {t(lang, 'appName')}
             </span>
@@ -815,8 +815,8 @@ export default function App() {
         {/* Compact mobile-only header */}
         <header className="md:hidden px-4 pt-4 pb-1 flex items-center justify-between no-print">
           <div className="flex items-center gap-2">
-            <img src="/icon.svg" alt="Tally logo" className="w-7 h-7 rounded-lg" />
-            <span className="font-display font-bold text-lg tracking-tight text-slate-900 dark:text-white">
+            <img src="./icon.svg" alt="Tally logo" className="w-7 h-7 rounded-lg" />
+            <span className="font-display font-bold text-lg tracking-tight text-[var(--color-text)]">
               {t(lang, 'appName')}
             </span>
           </div>
@@ -824,7 +824,7 @@ export default function App() {
             type="button"
             onClick={toggleQuickTheme}
             aria-label="Toggle light or dark mode"
-            className="min-w-[44px] min-h-[44px] rounded-xl inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800"
+            className="min-w-[44px] min-h-[44px] rounded-xl inline-flex items-center justify-center text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-elevated)] transition-colors tally-press"
           >
             {isDarkActive ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>

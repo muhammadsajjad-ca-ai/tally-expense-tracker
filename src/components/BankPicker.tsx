@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Check, Search } from 'lucide-react';
 import { BANKS, COUNTRIES, type BankEntry } from '../data/banks';
 import type { AccountType, CurrencyCode } from '../types';
+import { FlagBadge } from './FlagBadge';
 
 interface BankPickerProps {
   defaultCountry: string;
@@ -53,32 +54,32 @@ export function BankPicker({ defaultCountry, selectedBankId, onSelect }: BankPic
     <div className="space-y-2.5">
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <Search className="w-3.5 h-3.5 text-[var(--color-text-secondary)] absolute start-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search bank or wallet (e.g. HBL, SadaPay, Chase)..."
             aria-label="Search bank or wallet"
-            className="w-full min-h-[40px] pl-8 pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+            className="w-full min-h-[40px] ps-8 pe-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs text-[var(--color-text)]"
           />
         </div>
         <select
           aria-label="Filter banks by country"
           value={countryFilter}
           onChange={(e) => setCountryFilter(e.target.value)}
-          className="min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs max-w-[130px]"
+          className="min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs text-[var(--color-text)] max-w-[140px]"
         >
           <option value="ALL_FIRST">All countries</option>
           {COUNTRIES.map((c) => (
             <option key={c.code} value={c.code}>
-              {c.flag} {c.name}
+              {c.code === 'GENERIC' ? c.name : `${c.code} · ${c.name}`}
             </option>
           ))}
         </select>
       </div>
 
-      <div className="max-h-[200px] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-[#0D1117]/60 p-2 space-y-3">
+      <div className="max-h-[200px] overflow-y-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-2 space-y-3">
         {/* Custom name option */}
         <button
           type="button"
@@ -93,15 +94,16 @@ export function BankPicker({ defaultCountry, selectedBankId, onSelect }: BankPic
               isCustom: true,
             })
           }
-          className="w-full px-3 py-2 rounded-lg border border-dashed border-teal-600/50 text-xs font-semibold text-teal-700 dark:text-teal-400 hover:bg-teal-50/60 dark:hover:bg-teal-500/10 text-left"
+          className="w-full px-3 py-2 rounded-xl border border-dashed border-[var(--color-primary)]/50 text-xs font-semibold tally-text-primary hover:bg-[var(--color-primary-soft)]/45 text-start transition-colors"
         >
           + Custom name (enter any bank or account)
         </button>
 
         {grouped.map((section) => (
           <div key={section.code}>
-            <div className="px-1.5 mb-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              {section.flag} {section.name}
+            <div className="px-1.5 mb-1.5 text-[11px] font-semibold text-[var(--color-text-secondary)] flex items-center gap-1.5">
+              {section.code !== 'GENERIC' && <FlagBadge code={section.code} kind="country" size="sm" />}
+              <span>{section.name}</span>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               {section.items.map((bank) => {
@@ -122,10 +124,10 @@ export function BankPicker({ defaultCountry, selectedBankId, onSelect }: BankPic
                         isCustom: false,
                       })
                     }
-                    className={`min-h-[42px] px-2.5 py-1.5 rounded-lg border flex items-center gap-2 text-left transition-colors ${
+                    className={`min-h-[42px] px-2.5 py-1.5 rounded-xl border flex items-center gap-2 text-start transition-colors ${
                       active
-                        ? 'border-teal-700 bg-teal-50/70 dark:border-teal-500 dark:bg-teal-500/15'
-                        : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#161B22] hover:border-slate-300 dark:hover:border-slate-700'
+                        ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50'
+                        : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/35'
                     }`}
                   >
                     <span
@@ -135,10 +137,10 @@ export function BankPicker({ defaultCountry, selectedBankId, onSelect }: BankPic
                     >
                       {bank.initials}
                     </span>
-                    <span className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate flex-1">
+                    <span className="text-xs font-medium text-[var(--color-text)] truncate flex-1">
                       {bank.name}
                     </span>
-                    {active && <Check className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />}
+                    {active && <Check className="w-3.5 h-3.5 tally-text-primary shrink-0" />}
                   </button>
                 );
               })}
@@ -147,7 +149,7 @@ export function BankPicker({ defaultCountry, selectedBankId, onSelect }: BankPic
         ))}
 
         {grouped.length === 0 && (
-          <p className="text-center text-xs text-slate-500 py-4">
+          <p className="text-center text-xs text-[var(--color-text-secondary)] py-4">
             No matching bank found. Tap <strong>Custom name</strong> above to add it.
           </p>
         )}

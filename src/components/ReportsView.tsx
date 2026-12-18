@@ -20,6 +20,7 @@ import {
   exportTransactionsToCSV,
   formatMonthLabel,
   generateInsights,
+  getBudgetVisualState,
   monthBounds,
   shiftMonth,
 } from '../utils/finance';
@@ -27,6 +28,8 @@ import { t } from '../utils/i18n';
 import { exportMonthlyPDFReport } from '../utils/pdf';
 import { buildWhatsAppSummaryText } from '../utils/summaryText';
 import { AmountPair } from './AmountPair';
+import { EmptyStateIllustration } from './EmptyStateIllustration';
+import { FlagBadge } from './FlagBadge';
 
 interface ReportsViewProps {
   data: AppData;
@@ -56,6 +59,7 @@ export function ReportsView({
   const [customFrom, setCustomFrom] = useState(() => monthBounds(defaultMonth).startDate);
   const [customTo, setCustomTo] = useState(() => monthBounds(defaultMonth).endDate);
   const [hoveredCatId, setHoveredCatId] = useState<string | null>(null);
+  const [activeTrendIdx, setActiveTrendIdx] = useState<number | null>(null);
 
   const { startDate, endDate, periodLabel, comparisonMonthKey, periodPrefix } = useMemo(() => {
     if (periodMode === 'last_month') {
@@ -186,6 +190,11 @@ export function ReportsView({
     [trendData]
   );
 
+  const maxCatValue = useMemo(
+    () => Math.max(1, ...summary.byCategory.map((c) => c.amount)),
+    [summary.byCategory]
+  );
+
   const insights = useMemo(
     () =>
       generateInsights(
@@ -236,7 +245,6 @@ export function ReportsView({
         await navigator.share({ title: `Tally — ${periodLabel}`, text });
         return;
       } catch {
-        // User cancelled or share failed; fall back silently if cancelled
         return;
       }
     }
@@ -290,20 +298,35 @@ export function ReportsView({
     ? summary.byCategory.find((b) => b.categoryId === hoveredCatId)
     : null;
 
+  const activeTrend = activeTrendIdx !== null ? trendData[activeTrendIdx] : null;
+
   const expenseDeltaPct =
     lastMonthSummary.expense > 0
       ? Math.round(((summary.expense - lastMonthSummary.expense) / lastMonthSummary.expense) * 100)
       : null;
+
+  // SVG bar chart geometry
+  const svgW = 540;
+  const svgH = 220;
+  const padL = 52;
+  const padR = 14;
+  const padT = 16;
+  const padB = 28;
+  const chartW = svgW - padL - padR;
+  const chartH = svgH - padT - padB;
+  const groupW = chartW / Math.max(1, trendData.length);
+  const barW = Math.min(22, Math.max(8, groupW * 0.3));
+  const yTicks = [0, 0.25, 0.5, 0.75, 1];
 
   return (
     <div className="space-y-5">
       {/* Header + Display currency toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
             {t(lang, 'reports')}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
             {periodLabel} · Transfers excluded from income/expense
           </p>
         </div>
@@ -314,11 +337,11 @@ export function ReportsView({
             data-testid="reports-currency-toggle"
             value={cur}
             onChange={(e) => onChangeDisplayCurrency(e.target.value)}
-            className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs font-semibold text-slate-800 dark:text-slate-100"
+            className="min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-text)]"
           >
             {enabledCurrencies.map((code) => (
               <option key={code} value={code}>
-                {getCurrencyMeta(code).flag} View in {code}
+                View in {code}
               </option>
             ))}
           </select>
@@ -326,7 +349,7 @@ export function ReportsView({
       </div>
 
       {/* Period selector */}
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col gap-3 print:hidden">
+      <div className="tally-card p-3 flex flex-col gap-3 print:hidden">
         <div className="flex flex-wrap items-center gap-1.5">
           {[
             { id: 'this_month' as const, label: 'This month' },
@@ -338,10 +361,10 @@ export function ReportsView({
               key={opt.id}
               type="button"
               onClick={() => setPeriodMode(opt.id)}
-              className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold transition-colors ${
+              className={`tally-press min-h-[38px] px-3.5 rounded-xl text-xs font-semibold transition-colors ${
                 periodMode === opt.id
                   ? 'tally-btn-primary'
-                  : 'bg-slate-100 dark:bg-slate-800 text-[var(--color-text)] hover:bg-slate-200/70 dark:hover:bg-slate-700'
+                  : 'bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-primary-soft)]/35'
               }`}
             >
               {opt.label}
@@ -352,23 +375,23 @@ export function ReportsView({
         {periodMode === 'custom' && (
           <div className="grid grid-cols-2 gap-2.5 max-w-md">
             <div>
-              <label htmlFor="rep-from" className="block text-[11px] text-slate-500 mb-1">From</label>
+              <label htmlFor="rep-from" className="block text-[11px] text-[var(--color-text-secondary)] mb-1">From</label>
               <input
                 id="rep-from"
                 type="date"
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono"
+                className="w-full min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-mono text-[var(--color-text)]"
               />
             </div>
             <div>
-              <label htmlFor="rep-to" className="block text-[11px] text-slate-500 mb-1">To</label>
+              <label htmlFor="rep-to" className="block text-[11px] text-[var(--color-text-secondary)] mb-1">To</label>
               <input
                 id="rep-to"
                 type="date"
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono"
+                className="w-full min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-mono text-[var(--color-text)]"
               />
             </div>
           </div>
@@ -379,15 +402,15 @@ export function ReportsView({
             <button
               type="button"
               onClick={() => setYear((y) => y - 1)}
-              className="min-h-[36px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium"
+              className="min-h-[36px] px-3 rounded-lg border border-[var(--color-border)] text-xs font-medium text-[var(--color-text)]"
             >
               Prev
             </button>
-            <span className="text-sm font-bold font-mono tabular-nums px-2">{year}</span>
+            <span className="text-sm font-bold font-mono tabular-nums px-2 text-[var(--color-text)]">{year}</span>
             <button
               type="button"
               onClick={() => setYear((y) => y + 1)}
-              className="min-h-[36px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium"
+              className="min-h-[36px] px-3 rounded-lg border border-[var(--color-border)] text-xs font-medium text-[var(--color-text)]"
             >
               Next
             </button>
@@ -400,23 +423,23 @@ export function ReportsView({
         <button
           type="button"
           onClick={handleCopySummary}
-          className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+          className="tally-press min-h-[40px] px-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-text)] inline-flex items-center gap-1.5 hover:bg-[var(--color-bg)] whitespace-nowrap"
         >
-          <Copy className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+          <Copy className="w-3.5 h-3.5 tally-text-primary" />
           {t(lang, 'copySummary')}
         </button>
         <button
           type="button"
           onClick={handleShare}
-          className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+          className="tally-press min-h-[40px] px-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-text)] inline-flex items-center gap-1.5 hover:bg-[var(--color-bg)] whitespace-nowrap"
         >
-          <Share2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+          <Share2 className="w-3.5 h-3.5 tally-text-primary" />
           {t(lang, 'share')}
         </button>
         <button
           type="button"
           onClick={handleExportPDF}
-          className="min-h-[40px] px-3.5 rounded-xl tally-btn-primary text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+          className="tally-press min-h-[40px] px-3.5 rounded-xl tally-btn-primary text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
         >
           <FileText className="w-3.5 h-3.5" />
           {t(lang, 'downloadPdf')}
@@ -424,7 +447,7 @@ export function ReportsView({
         <button
           type="button"
           onClick={handleExportCSV}
-          className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+          className="tally-press min-h-[40px] px-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-medium text-[var(--color-text)] inline-flex items-center gap-1.5 hover:bg-[var(--color-bg)] whitespace-nowrap"
         >
           <FileSpreadsheet className="w-3.5 h-3.5" />
           {t(lang, 'downloadCsv')}
@@ -432,7 +455,7 @@ export function ReportsView({
         <button
           type="button"
           onClick={handleExportExcel}
-          className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+          className="tally-press min-h-[40px] px-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-medium text-[var(--color-text)] inline-flex items-center gap-1.5 hover:bg-[var(--color-bg)] whitespace-nowrap"
         >
           <Sheet className="w-3.5 h-3.5" />
           Excel (.xlsx)
@@ -440,7 +463,7 @@ export function ReportsView({
         <button
           type="button"
           onClick={() => window.print()}
-          className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+          className="tally-press min-h-[40px] px-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-medium text-[var(--color-text)] inline-flex items-center gap-1.5 hover:bg-[var(--color-bg)] whitespace-nowrap"
         >
           <Printer className="w-3.5 h-3.5" />
           {t(lang, 'print')}
@@ -450,15 +473,15 @@ export function ReportsView({
       {/* KPI Row + Opening / Closing Balance */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         {[
-          { label: t(lang, 'income'), value: formatMoney(summary.income, cur), accent: 'text-[var(--color-income)]' },
-          { label: t(lang, 'expense'), value: formatMoney(summary.expense, cur), accent: 'text-[var(--color-expense)]' },
-          { label: t(lang, 'netSaved'), value: formatMoney(summary.net, cur), accent: summary.net >= 0 ? 'text-[var(--color-income)]' : 'text-[var(--color-expense)]' },
+          { label: t(lang, 'income'), value: formatMoney(summary.income, cur), accent: 'tally-text-income' },
+          { label: t(lang, 'expense'), value: formatMoney(summary.expense, cur), accent: 'tally-text-expense' },
+          { label: t(lang, 'netSaved'), value: formatMoney(summary.net, cur), accent: summary.net >= 0 ? 'tally-text-income' : 'tally-text-expense' },
           { label: 'Savings rate', value: `${summary.savingsRate}%`, accent: 'text-[var(--color-text)]' },
           { label: 'Balance at start', value: formatMoney(summary.startBalance, cur), accent: 'text-[var(--color-text)]' },
           { label: 'Balance at end', value: formatMoney(summary.endBalance, cur), accent: 'text-[var(--color-text)]' },
         ].map((k) => (
-          <div key={k.label} className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4">
-            <span className="text-xs text-slate-500 dark:text-slate-400">{k.label}</span>
+          <div key={k.label} className="tally-card p-4">
+            <span className="text-xs text-[var(--color-text-secondary)]">{k.label}</span>
             <p className={`mt-1 text-lg sm:text-xl font-bold font-mono tabular-nums truncate ${k.accent}`}>
               {k.value}
             </p>
@@ -468,12 +491,12 @@ export function ReportsView({
 
       {/* Comparison with last month */}
       {periodMode !== 'year' && (
-        <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="tally-card p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
-            <span className="font-semibold text-slate-800 dark:text-slate-100">
+            <span className="font-semibold text-[var(--color-text)]">
               vs. {formatMonthLabel(shiftMonth(comparisonMonthKey, -1))}
             </span>
-            <p className="text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+            <p className="text-[var(--color-text-secondary)] mt-0.5 tabular-nums">
               Prev income {formatMoney(lastMonthSummary.income, cur)} · Prev expenses {formatMoney(lastMonthSummary.expense, cur)}
             </p>
           </div>
@@ -481,10 +504,10 @@ export function ReportsView({
             <span
               className={`font-semibold font-mono tabular-nums ${
                 expenseDeltaPct > 5
-                  ? 'text-rose-700 dark:text-rose-400'
+                  ? 'tally-text-expense'
                   : expenseDeltaPct < -5
-                    ? 'text-teal-700 dark:text-teal-400'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'tally-text-income'
+                    : 'text-[var(--color-text-secondary)]'
               }`}
             >
               {expenseDeltaPct > 0 ? `+${expenseDeltaPct}%` : `${expenseDeltaPct}%`} spending
@@ -494,17 +517,17 @@ export function ReportsView({
       )}
 
       {/* Plain-language highlights */}
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5">
+      <div className="tally-card p-5">
         <div className="flex items-center gap-2 mb-3">
-          <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <Lightbulb className="w-4 h-4 text-[var(--color-warning-text)]" />
+          <h2 className="text-sm font-semibold text-[var(--color-text)]">
             Plain-language highlights
           </h2>
         </div>
-        <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+        <ul className="space-y-2 text-sm text-[var(--color-text)] leading-relaxed">
           {insights.map((ins, i) => (
             <li key={i} className="flex items-start gap-2.5">
-              <span className="text-teal-700 dark:text-teal-400 font-bold select-none">·</span>
+              <span className="tally-text-primary font-bold select-none">·</span>
               <span>{ins}</span>
             </li>
           ))}
@@ -513,20 +536,23 @@ export function ReportsView({
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Donut chart: Spending by Category */}
-        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
+        {/* Donut chart + rounded horizontal bars: Spending by Category */}
+        <div className="lg:col-span-5 tally-card p-5 flex flex-col">
+          <h2 className="text-sm font-semibold text-[var(--color-text)] mb-4">
             Spending by category
           </h2>
           {summary.byCategory.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center py-12 text-xs text-slate-500">
-              No expense entries for this period yet.
+            <div className="flex-1 flex flex-col items-center justify-center py-8 text-center">
+              <EmptyStateIllustration kind="reports" className="w-28 h-24 mb-2" />
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                No expense entries for this period yet.
+              </p>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-5">
               <div className="relative w-48 h-48">
                 <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90" role="img" aria-label="Spending by category donut chart">
-                  <circle cx="100" cy="100" r="74" fill="none" stroke="currentColor" strokeWidth="24" className="text-slate-100 dark:text-slate-800" />
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="var(--color-border)" strokeWidth="24" opacity="0.5" />
                   {donutSegments.map((seg) => (
                     <circle
                       key={seg.categoryId}
@@ -546,50 +572,67 @@ export function ReportsView({
                   ))}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[110px]">
+                  <span className="text-[11px] text-[var(--color-text-secondary)] truncate max-w-[110px]">
                     {activeDonut ? activeDonut.name : 'Total spent'}
                   </span>
-                  <span className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                  <span className="text-base font-bold font-mono tabular-nums text-[var(--color-text)]">
                     {formatMoney(activeDonut ? activeDonut.amount : totalExpense, cur, { compact: true })}
                   </span>
                   {activeDonut && (
-                    <span className="text-[11px] font-medium text-slate-500 tabular-nums">
+                    <span className="text-[11px] font-medium text-[var(--color-text-secondary)] tabular-nums">
                       {activeDonut.percent}%
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="w-full space-y-2">
-                {summary.byCategory.slice(0, 7).map((item) => (
-                  <button
-                    key={item.categoryId}
-                    type="button"
-                    onMouseEnter={() => setHoveredCatId(item.categoryId)}
-                    onMouseLeave={() => setHoveredCatId(null)}
-                    className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${
-                      hoveredCatId === item.categoryId ? 'bg-slate-100 dark:bg-slate-800' : ''
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: item.color }} aria-hidden="true" />
-                      <span className="text-slate-800 dark:text-slate-200 truncate">{item.name}</span>
-                    </span>
-                    <span className="font-mono tabular-nums text-slate-600 dark:text-slate-300 shrink-0">
-                      {formatMoney(item.amount, cur, { compact: true })} · {item.percent}%
-                    </span>
-                  </button>
-                ))}
+              {/* Interactive rounded horizontal category bars with soft gridline background */}
+              <div className="w-full space-y-2.5">
+                {summary.byCategory.slice(0, 7).map((item) => {
+                  const active = hoveredCatId === item.categoryId;
+                  const barPct = Math.max(4, Math.round((item.amount / maxCatValue) * 100));
+                  return (
+                    <button
+                      key={item.categoryId}
+                      type="button"
+                      onMouseEnter={() => setHoveredCatId(item.categoryId)}
+                      onMouseLeave={() => setHoveredCatId(null)}
+                      onClick={() => setHoveredCatId((v) => (v === item.categoryId ? null : item.categoryId))}
+                      className={`w-full text-start px-2.5 py-2 rounded-xl transition-colors ${
+                        active ? 'bg-[var(--color-bg)]' : 'hover:bg-[var(--color-bg)]/70'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                          <span className="text-[var(--color-text)] font-medium truncate">{item.name}</span>
+                        </span>
+                        <span className="font-mono tabular-nums text-[var(--color-text-secondary)] shrink-0">
+                          {formatMoney(item.amount, cur, { compact: true })} · {item.percent}%
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full tally-bar-track overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${barPct}%`,
+                            backgroundColor: item.color,
+                          }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
         </div>
 
-        {/* Income vs Expense trend */}
-        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col justify-between">
+        {/* Income vs Expense SVG gradient bar chart */}
+        <div className="lg:col-span-7 tally-card p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-2 mb-4">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 className="text-sm font-semibold text-[var(--color-text)]">
                 Income vs expense trend
               </h2>
               <div className="flex items-center gap-3 text-[11px] text-[var(--color-text-secondary)]">
@@ -604,48 +647,151 @@ export function ReportsView({
               </div>
             </div>
 
-            <div className="h-56 flex items-end gap-1.5 sm:gap-3 pt-4 border-b border-[var(--color-border)]/70">
-              {trendData.map((d) => {
-                const incH = Math.max(d.income > 0 ? 4 : 0, (d.income / maxBarValue) * 100);
-                const expH = Math.max(d.expense > 0 ? 4 : 0, (d.expense / maxBarValue) * 100);
-                return (
-                  <div
-                    key={d.monthKey}
-                    className="flex-1 h-full flex flex-col justify-end items-center gap-1.5"
-                    title={`${d.label}: Income ${formatMoney(d.income, cur)} / Expense ${formatMoney(d.expense, cur)}`}
-                  >
-                    <div className="w-full h-full flex items-end justify-center gap-1">
-                      <div
-                        className="w-1/2 max-w-[20px] rounded-t-md transition-all duration-300"
-                        style={{ height: `${incH}%`, backgroundColor: 'var(--color-income)' }}
-                      />
-                      <div
-                        className="w-1/2 max-w-[20px] rounded-t-md transition-all duration-300"
-                        style={{ height: `${expH}%`, backgroundColor: 'var(--color-expense)' }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+            {/* Interactive hover/tap detail strip */}
+            <div className="min-h-[30px] mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+              {activeTrend ? (
+                <>
+                  <span className="font-semibold text-[var(--color-text)]">{activeTrend.label}:</span>
+                  <span className="font-mono tabular-nums tally-text-income">
+                    +{formatMoney(activeTrend.income, cur)}
+                  </span>
+                  <span className="font-mono tabular-nums tally-text-expense">
+                    −{formatMoney(activeTrend.expense, cur)}
+                  </span>
+                  <span className="font-mono tabular-nums text-[var(--color-text-secondary)]">
+                    Net {formatMoney(activeTrend.net, cur)}
+                  </span>
+                </>
+              ) : (
+                <span className="text-[var(--color-text-secondary)] text-[11px]">
+                  Hover or tap any month to see exact amounts.
+                </span>
+              )}
             </div>
-            <div className="flex items-center gap-1.5 sm:gap-3 mt-2">
-              {trendData.map((d) => (
-                <div key={d.monthKey} className="flex-1 text-center text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-                  {d.label}
-                </div>
-              ))}
+
+            <div className="w-full overflow-x-auto">
+              <svg
+                viewBox={`0 0 ${svgW} ${svgH}`}
+                className="w-full h-56 select-none"
+                role="img"
+                aria-label="Income versus expense trend bar chart"
+              >
+                <defs>
+                  <linearGradient id="tallyIncomeGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--color-income)" stopOpacity="1" />
+                    <stop offset="100%" stopColor="var(--color-income)" stopOpacity="0.6" />
+                  </linearGradient>
+                  <linearGradient id="tallyExpenseGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--color-expense)" stopOpacity="1" />
+                    <stop offset="100%" stopColor="var(--color-expense)" stopOpacity="0.6" />
+                  </linearGradient>
+                </defs>
+
+                {/* Soft dashed horizontal gridlines + Y ticks */}
+                {yTicks.map((tick) => {
+                  const y = padT + chartH - tick * chartH;
+                  const val = Math.round(maxBarValue * tick);
+                  return (
+                    <g key={tick}>
+                      <line
+                        x1={padL}
+                        x2={svgW - padR}
+                        y1={y}
+                        y2={y}
+                        stroke="var(--color-border)"
+                        strokeDasharray={tick === 0 ? undefined : '4 4'}
+                        strokeOpacity={tick === 0 ? 1 : 0.75}
+                      />
+                      <text
+                        x={padL - 8}
+                        y={y + 3.5}
+                        textAnchor="end"
+                        fontSize="10"
+                        fill="var(--color-text-secondary)"
+                        className="font-mono tabular-nums"
+                      >
+                        {val === 0 ? '0' : val >= 1000 ? `${(val / 1000).toFixed(val >= 10000 ? 0 : 1)}k` : val}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Bars with rounded top corners & hover/tap highlight */}
+                {trendData.map((d, idx) => {
+                  const cx = padL + groupW * idx + groupW / 2;
+                  const incH = d.income > 0 ? Math.max(5, (d.income / maxBarValue) * chartH) : 0;
+                  const expH = d.expense > 0 ? Math.max(5, (d.expense / maxBarValue) * chartH) : 0;
+                  const isActive = activeTrendIdx === idx;
+                  const baseY = padT + chartH;
+                  return (
+                    <g
+                      key={d.monthKey}
+                      className="cursor-pointer"
+                      onMouseEnter={() => setActiveTrendIdx(idx)}
+                      onMouseLeave={() => setActiveTrendIdx(null)}
+                      onClick={() => setActiveTrendIdx((prev) => (prev === idx ? null : idx))}
+                    >
+                      <rect
+                        x={padL + groupW * idx + 2}
+                        y={padT}
+                        width={Math.max(4, groupW - 4)}
+                        height={chartH}
+                        rx="8"
+                        fill="var(--color-primary-soft)"
+                        opacity={isActive ? 0.35 : 0}
+                        className="transition-opacity duration-150"
+                      />
+                      {incH > 0 && (
+                        <rect
+                          x={cx - barW - 2}
+                          y={baseY - incH}
+                          width={barW}
+                          height={incH}
+                          rx="6"
+                          ry="6"
+                          fill="url(#tallyIncomeGrad)"
+                          className="transition-all duration-300"
+                        />
+                      )}
+                      {expH > 0 && (
+                        <rect
+                          x={cx + 2}
+                          y={baseY - expH}
+                          width={barW}
+                          height={expH}
+                          rx="6"
+                          ry="6"
+                          fill="url(#tallyExpenseGrad)"
+                          className="transition-all duration-300"
+                        />
+                      )}
+                      <text
+                        x={cx}
+                        y={svgH - 8}
+                        textAnchor="middle"
+                        fontSize="11"
+                        fontWeight={isActive ? 700 : 500}
+                        fill={isActive ? 'var(--color-text)' : 'var(--color-text-secondary)'}
+                      >
+                        {d.label}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
             </div>
           </div>
 
           {breakdown.length > 0 && (
-            <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
-              <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2.5">
+            <div className="mt-5 pt-4 border-t border-[var(--color-border)]">
+              <h3 className="text-xs font-semibold text-[var(--color-text)] mb-2.5">
                 Category comparison
               </h3>
-              <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <div className="divide-y divide-[var(--color-border)]">
                 {breakdown.slice(0, 5).map((item) => (
                   <div key={item.categoryId} className="py-2 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
+                    <span className="font-medium text-[var(--color-text)] truncate flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} aria-hidden="true" />
                       {item.name}
                     </span>
                     <div className="flex items-center gap-3 shrink-0 tabular-nums">
@@ -653,16 +799,16 @@ export function ReportsView({
                         <span
                           className={`font-medium ${
                             item.changePercent > 5
-                              ? 'text-rose-700 dark:text-rose-400'
+                              ? 'tally-text-expense'
                               : item.changePercent < -5
-                                ? 'text-teal-700 dark:text-teal-400'
-                                : 'text-slate-500'
+                                ? 'tally-text-income'
+                                : 'text-[var(--color-text-secondary)]'
                           }`}
                         >
                           {item.changePercent > 0 ? `+${item.changePercent}%` : `${item.changePercent}%`}
                         </span>
                       )}
-                      <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                      <span className="font-mono font-semibold text-[var(--color-text)]">
                         {formatMoney(item.amount, cur)}
                       </span>
                     </div>
@@ -676,19 +822,19 @@ export function ReportsView({
 
       {/* Top 5 Expenses & Top Income Sources */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+        <section className="tally-card p-5">
+          <h2 className="text-sm font-semibold text-[var(--color-text)] mb-3">
             Top 5 expenses
           </h2>
           {summary.topExpenses.length === 0 ? (
-            <p className="text-xs text-slate-500">No expenses in this period.</p>
+            <p className="text-xs text-[var(--color-text-secondary)]">No expenses in this period.</p>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <div className="divide-y divide-[var(--color-border)]">
               {summary.topExpenses.map((e) => (
                 <div key={e.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                   <div className="min-w-0">
-                    <div className="font-medium text-slate-900 dark:text-white truncate">{e.label}</div>
-                    <div className="text-[11px] text-slate-400 font-mono">{e.date}</div>
+                    <div className="font-medium text-[var(--color-text)] truncate">{e.label}</div>
+                    <div className="text-[11px] text-[var(--color-text-secondary)] font-mono">{e.date}</div>
                   </div>
                   <AmountPair
                     amount={e.originalAmount}
@@ -696,7 +842,7 @@ export function ReportsView({
                     displayCurrency={cur}
                     usdRates={usdRates}
                     manualOverrides={overrides}
-                    className="font-semibold text-slate-900 dark:text-white shrink-0"
+                    className="font-semibold text-[var(--color-text)] shrink-0"
                   />
                 </div>
               ))}
@@ -704,19 +850,19 @@ export function ReportsView({
           )}
         </section>
 
-        <section className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+        <section className="tally-card p-5">
+          <h2 className="text-sm font-semibold text-[var(--color-text)] mb-3">
             Top income sources
           </h2>
           {summary.topIncomes.length === 0 ? (
-            <p className="text-xs text-slate-500">No income entries in this period.</p>
+            <p className="text-xs text-[var(--color-text-secondary)]">No income entries in this period.</p>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <div className="divide-y divide-[var(--color-border)]">
               {summary.topIncomes.map((inc) => (
                 <div key={inc.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                   <div className="min-w-0">
-                    <div className="font-medium text-slate-900 dark:text-white truncate">{inc.label}</div>
-                    <div className="text-[11px] text-slate-400 font-mono">{inc.date}</div>
+                    <div className="font-medium text-[var(--color-text)] truncate">{inc.label}</div>
+                    <div className="text-[11px] text-[var(--color-text-secondary)] font-mono">{inc.date}</div>
                   </div>
                   <AmountPair
                     amount={inc.originalAmount}
@@ -724,7 +870,7 @@ export function ReportsView({
                     displayCurrency={cur}
                     usdRates={usdRates}
                     manualOverrides={overrides}
-                    className="font-semibold text-teal-700 dark:text-teal-400 shrink-0"
+                    className="font-semibold tally-text-income shrink-0"
                   />
                 </div>
               ))}
@@ -735,35 +881,39 @@ export function ReportsView({
 
       {/* Budget vs Actual */}
       {budgetStatuses.length > 0 && (
-        <section className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+        <section className="tally-card p-5">
+          <h2 className="text-sm font-semibold text-[var(--color-text)] mb-3">
             Budget vs actual ({formatMonthLabel(comparisonMonthKey)})
           </h2>
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {budgetStatuses.map((s) => {
               const name =
                 s.budget.categoryId === 'overall'
                   ? 'Overall monthly budget'
                   : catMap.get(s.budget.categoryId)?.name ?? 'Category';
+              const visual = getBudgetVisualState(s.percent);
               return (
                 <div key={s.budget.id}>
-                  <div className="flex items-center justify-between text-xs mb-1 gap-2">
-                    <span className="font-medium text-slate-800 dark:text-slate-200 truncate">{name}</span>
-                    <span className="font-mono tabular-nums text-slate-600 dark:text-slate-300 shrink-0">
-                      {formatMoney(s.spent, cur)} / {formatMoney(s.limit, cur)} ({s.percent}%)
-                    </span>
+                  <div className="flex items-center justify-between text-xs mb-1.5 gap-2">
+                    <span className="font-medium text-[var(--color-text)] truncate">{name}</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-mono tabular-nums text-[var(--color-text-secondary)]">
+                        {formatMoney(s.spent, cur)} / {formatMoney(s.limit, cur)} ({s.percent}%)
+                      </span>
+                      <span
+                        className="font-semibold px-2 py-0.5 rounded-full text-[10px]"
+                        style={{ color: visual.textColor, backgroundColor: visual.softBg }}
+                      >
+                        {visual.label}
+                      </span>
+                    </div>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="h-2.5 rounded-full tally-bar-track overflow-hidden">
                     <div
-                      className="h-full rounded-full"
+                      className="h-full rounded-full transition-all duration-500 ease-out"
                       style={{
                         width: `${Math.min(100, s.percent)}%`,
-                        backgroundColor:
-                          s.state === 'over'
-                            ? 'var(--color-danger)'
-                            : s.state === 'warning'
-                              ? 'var(--color-warning)'
-                              : 'var(--color-primary)',
+                        backgroundColor: visual.barColor,
                       }}
                     />
                   </div>
@@ -776,16 +926,16 @@ export function ReportsView({
 
       {/* Per-account & Per-currency Totals */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5 overflow-x-auto">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+        <section className="tally-card p-5 overflow-x-auto">
+          <h2 className="text-sm font-semibold text-[var(--color-text)] mb-3">
             Per-account totals
           </h2>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+          <div className="divide-y divide-[var(--color-border)]">
             {summary.perAccount.map((a) => (
               <div key={a.accountId} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                 <div className="min-w-0">
-                  <div className="font-medium text-slate-900 dark:text-white truncate">{a.name}</div>
-                  <div className="text-[11px] text-slate-400 capitalize">
+                  <div className="font-medium text-[var(--color-text)] truncate">{a.name}</div>
+                  <div className="text-[11px] text-[var(--color-text-secondary)] capitalize">
                     {a.type} · In {formatMoney(a.inflow, a.currency, { compact: true })} / Out {formatMoney(a.outflow, a.currency, { compact: true })}
                   </div>
                 </div>
@@ -795,27 +945,27 @@ export function ReportsView({
                   displayCurrency={cur}
                   usdRates={usdRates}
                   manualOverrides={overrides}
-                  className="font-semibold text-slate-900 dark:text-white shrink-0"
+                  className="font-semibold text-[var(--color-text)] shrink-0"
                 />
               </div>
             ))}
           </div>
         </section>
 
-        <section className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+        <section className="tally-card p-5">
+          <h2 className="text-sm font-semibold text-[var(--color-text)] mb-3">
             Per-currency totals
           </h2>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+          <div className="divide-y divide-[var(--color-border)]">
             {summary.perCurrencyBalances.map((c) => {
               const meta = getCurrencyMeta(c.currency);
               return (
                 <div key={c.currency} className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-base">{meta.flag}</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <FlagBadge code={c.currency} size="md" />
                     <div className="min-w-0">
-                      <div className="font-semibold text-slate-900 dark:text-white">{c.currency}</div>
-                      <div className="text-[11px] text-slate-400 truncate">
+                      <div className="font-semibold text-[var(--color-text)]">{c.currency}</div>
+                      <div className="text-[11px] text-[var(--color-text-secondary)] truncate">
                         {meta.name} · {c.accountCount} {c.accountCount === 1 ? 'account' : 'accounts'}
                       </div>
                     </div>
@@ -826,7 +976,7 @@ export function ReportsView({
                     displayCurrency={cur}
                     usdRates={usdRates}
                     manualOverrides={overrides}
-                    className="font-semibold text-slate-900 dark:text-white shrink-0"
+                    className="font-semibold text-[var(--color-text)] shrink-0"
                   />
                 </div>
               );

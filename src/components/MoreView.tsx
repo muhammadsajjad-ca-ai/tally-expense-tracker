@@ -450,12 +450,12 @@ export function MoreView({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Export */}
-              <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5 space-y-3">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Export your data</h3>
+              <div className="tally-card p-5 space-y-3">
+                <h3 className="text-sm font-semibold text-[var(--color-text)]">Export your data</h3>
                 <button
                   type="button"
                   onClick={() => handleExportJSON(false)}
-                  className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  className="w-full min-h-[42px] px-3 rounded-xl border border-[var(--color-border)] text-[var(--color-text)] text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
                 >
                   <Download className="w-4 h-4" /> Export JSON backup
                 </button>
@@ -474,12 +474,12 @@ export function MoreView({
                     );
                     onNotify('CSV exported.');
                   }}
-                  className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  className="w-full min-h-[42px] px-3 rounded-xl border border-[var(--color-border)] text-[var(--color-text)] text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
                 >
                   <Download className="w-4 h-4" /> Export all transactions (CSV)
                 </button>
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                  <label htmlFor="enc-pass" className="block text-[11px] font-medium text-slate-500">
+                <div className="pt-2 border-t border-[var(--color-border)]/70 space-y-2">
+                  <label htmlFor="enc-pass" className="block text-[11px] font-medium text-[var(--color-text-secondary)]">
                     Optional AES-GCM encrypted backup
                   </label>
                   <input
@@ -488,12 +488,12 @@ export function MoreView({
                     value={passphrase}
                     onChange={(e) => setPassphrase(e.target.value)}
                     placeholder="Passphrase (min 4 chars)"
-                    className="w-full min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                    className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
                   />
                   <button
                     type="button"
                     onClick={() => handleExportJSON(true)}
-                    className="w-full min-h-[42px] px-3 rounded-xl bg-teal-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-2"
+                    className="w-full min-h-[42px] px-3 rounded-xl tally-btn-primary tally-press text-xs font-semibold inline-flex items-center justify-center gap-2"
                   >
                     <Lock className="w-3.5 h-3.5" /> Export encrypted JSON
                   </button>
@@ -501,11 +501,11 @@ export function MoreView({
               </div>
 
               {/* Import */}
-              <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5 space-y-3">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <div className="tally-card p-5 space-y-3">
+                <h3 className="text-sm font-semibold text-[var(--color-text)]">
                   Restore or import bank statements
                 </h3>
-                <label htmlFor="dec-pass" className="block text-[11px] font-medium text-slate-500">
+                <label htmlFor="dec-pass" className="block text-[11px] font-medium text-[var(--color-text-secondary)]">
                   Passphrase (only if restoring an encrypted backup)
                 </label>
                 <input
@@ -514,7 +514,7 @@ export function MoreView({
                   value={importPassphrase}
                   onChange={(e) => setImportPassphrase(e.target.value)}
                   placeholder="Enter passphrase if encrypted"
-                  className="w-full min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
                 />
                 <input
                   ref={jsonFileRef}
@@ -565,9 +565,9 @@ export function MoreView({
             </div>
 
             {/* Automatic Local Snapshots */}
-            <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5 space-y-3">
+            <div className="tally-card p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-[var(--color-text)]">
                   Automatic local snapshots
                 </h3>
                 <button
@@ -578,22 +578,22 @@ export function MoreView({
                     onUpdateSettings({ lastManualBackupAt: Date.now() });
                     onNotify('Local snapshot saved.');
                   }}
-                  className="min-h-[34px] px-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium"
+                  className="min-h-[34px] px-3 rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] text-xs font-medium"
                 >
                   Save snapshot now
                 </button>
               </div>
               {autoBackups.length === 0 ? (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--color-text-secondary)]">
                   Snapshots are created automatically as you use Tally.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-[var(--color-border)]/70">
                   {autoBackups.map((b) => (
                     <div key={b.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                       <div>
-                        <div className="font-medium text-slate-900 dark:text-white">{b.reason}</div>
-                        <div className="text-slate-500 tabular-nums">
+                        <div className="font-medium text-[var(--color-text)]">{b.reason}</div>
+                        <div className="text-[var(--color-text-secondary)] tabular-nums">
                           {new Date(b.createdAt).toLocaleString()} · {b.transactionCount} tx · {b.accountCount} accounts
                         </div>
                       </div>
@@ -606,7 +606,7 @@ export function MoreView({
                             onNotify('Snapshot restored.');
                           }
                         }}
-                        className="text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline min-h-[32px]"
+                        className="text-xs font-semibold tally-text-primary hover:underline min-h-[32px]"
                       >
                         Restore
                       </button>
@@ -621,36 +621,36 @@ export function MoreView({
         {section === 'privacy' && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-[var(--color-text)]">
                 Privacy, Reminders &amp; Preferences
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--color-text-secondary)]">
                 Language, theme, browser reminders, app lock, and full data ownership.
               </p>
             </div>
 
             {/* Privacy commitment */}
-            <div className="rounded-2xl bg-teal-50/70 dark:bg-teal-500/10 border border-teal-200/70 dark:border-teal-500/20 p-4 flex items-start gap-3">
-              <ShieldCheck className="w-5 h-5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
-              <div className="text-xs text-teal-950 dark:text-teal-100 leading-relaxed">
+            <div className="rounded-2xl bg-[var(--color-primary-soft)]/50 border border-[var(--color-primary)]/20 p-4 flex items-start gap-3">
+              <ShieldCheck className="w-5 h-5 tally-text-primary shrink-0 mt-0.5" />
+              <div className="text-xs text-[var(--color-text)] leading-relaxed">
                 <strong>Your data stays on this device.</strong> Tally has no cloud servers, no ads, no analytics trackers, and no forced accounts.
               </div>
             </div>
 
             {/* Language (English / Urdu RTL) */}
-            <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="tally-card p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Languages className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <Languages className="w-4 h-4 tally-text-primary" />
                 <div>
-                  <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <div className="text-sm font-semibold text-[var(--color-text)]">
                     {t(lang, 'language')}
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                  <div className="text-xs text-[var(--color-text-secondary)]">
                     Urdu switches the app layout to right-to-left (RTL).
                   </div>
                 </div>
               </div>
-              <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <div className="inline-flex p-1 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]/70">
                 {([
                   { code: 'en' as AppLanguage, label: 'English' },
                   { code: 'ur' as AppLanguage, label: 'اردو (RTL)' },
@@ -662,8 +662,8 @@ export function MoreView({
                     onClick={() => onUpdateSettings({ language: opt.code })}
                     className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold ${
                       lang === opt.code
-                        ? 'bg-white dark:bg-[#161B22] text-slate-900 dark:text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400'
+                        ? 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] shadow-sm'
+                        : 'text-[var(--color-text-secondary)]'
                     }`}
                   >
                     {opt.label}
@@ -673,14 +673,14 @@ export function MoreView({
             </div>
 
             {/* Appearance */}
-            <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="tally-card p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Theme</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
+                <div className="text-sm font-semibold text-[var(--color-text)]">Theme</div>
+                <div className="text-xs text-[var(--color-text-secondary)]">
                   Follows your system preference by default.
                 </div>
               </div>
-              <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <div className="inline-flex p-1 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]/70">
                 {(['system', 'light', 'dark'] as ThemeMode[]).map((mode) => (
                   <button
                     key={mode}
@@ -688,8 +688,8 @@ export function MoreView({
                     onClick={() => onUpdateSettings({ theme: mode })}
                     className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold capitalize inline-flex items-center gap-1.5 ${
                       data.settings.theme === mode
-                        ? 'bg-white dark:bg-[#161B22] text-slate-900 dark:text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400'
+                        ? 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] shadow-sm'
+                        : 'text-[var(--color-text-secondary)]'
                     }`}
                   >
                     {mode === 'light' && <Sun className="w-3.5 h-3.5" />}
@@ -828,41 +828,41 @@ export function MoreView({
             </div>
 
             {/* Reminders & Notifications */}
-            <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5 space-y-3">
+            <div className="tally-card p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <Bell className="w-4 h-4 tally-text-primary" />
+                  <h3 className="text-sm font-semibold text-[var(--color-text)]">
                     Reminders &amp; Notifications
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={requestNotificationPermission}
-                  className="min-h-[34px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
+                  className="min-h-[34px] px-3 rounded-lg border border-[var(--color-border)] text-[var(--color-text)] text-xs font-medium hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
                 >
                   {notifPerm === 'granted' ? 'Notifications allowed' : 'Enable browser alerts'}
                 </button>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-[var(--color-text-secondary)]">
                 Permission status: <strong className="capitalize">{notifPerm}</strong>. Offline browser reminders trigger when Tally is opened or active.
               </p>
-              <label className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2.5 text-xs text-[var(--color-text)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={Boolean(data.settings.billRemindersEnabled)}
                   onChange={(e) => onUpdateSettings({ billRemindersEnabled: e.target.checked })}
-                  className="w-4 h-4 accent-teal-700"
+                  className="w-4 h-4 accent-[var(--color-primary)]"
                 />
                 Remind me about upcoming bills &amp; recurring payments
               </label>
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <label className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                <label className="flex items-center gap-2.5 text-xs text-[var(--color-text)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={Boolean(data.settings.dailyReminderEnabled)}
                     onChange={(e) => onUpdateSettings({ dailyReminderEnabled: e.target.checked })}
-                    className="w-4 h-4 accent-teal-700"
+                    className="w-4 h-4 accent-[var(--color-primary)]"
                   />
                   Optional daily “log your spending” reminder
                 </label>
@@ -872,20 +872,20 @@ export function MoreView({
                     aria-label="Daily reminder time"
                     value={data.settings.dailyReminderTime || '20:00'}
                     onChange={(e) => onUpdateSettings({ dailyReminderTime: e.target.value })}
-                    className="min-h-[36px] px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono"
+                    className="min-h-[36px] px-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs font-mono"
                   />
                 )}
               </div>
             </div>
 
             {/* App Lock */}
-            <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-5 space-y-3">
+            <div className="tally-card p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-[var(--color-text)]">
                     App lock (PIN &amp; Biometrics)
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[var(--color-text-secondary)]">
                     {data.settings.lockEnabled ? 'Enabled — Tally locks when reopened.' : 'Disabled'}
                   </p>
                 </div>
@@ -896,7 +896,7 @@ export function MoreView({
                       onUpdateSettings({ lockEnabled: false, pinHash: undefined, pinSalt: undefined });
                       onNotify('App lock disabled.');
                     }}
-                    className="min-h-[36px] px-3 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                    className="min-h-[36px] px-3 rounded-lg text-xs font-semibold text-[var(--color-expense-text)] hover:bg-[var(--color-expense-soft)]"
                   >
                     Disable
                   </button>
@@ -911,11 +911,11 @@ export function MoreView({
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
                   placeholder="4-digit PIN"
-                  className="flex-1 min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm font-mono tracking-widest"
+                  className="flex-1 min-h-[42px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm font-mono tracking-widest"
                 />
                 <button
                   type="submit"
-                  className="min-h-[42px] px-4 rounded-xl bg-teal-700 text-white text-xs font-semibold"
+                  className="min-h-[42px] px-4 rounded-xl tally-btn-primary tally-press text-xs font-semibold"
                 >
                   {data.settings.lockEnabled ? 'Change PIN' : 'Enable PIN'}
                 </button>
@@ -924,9 +924,9 @@ export function MoreView({
               <button
                 type="button"
                 onClick={handleEnableBiometric}
-                className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium inline-flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="min-h-[42px] px-4 rounded-xl border border-[var(--color-border)] text-[var(--color-text)] text-xs font-medium inline-flex items-center gap-2 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
               >
-                <Fingerprint className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <Fingerprint className="w-4 h-4 tally-text-primary" />
                 {data.settings.biometricCredentialId
                   ? 'Re-configure biometric unlock'
                   : 'Set up biometric unlock (WebAuthn)'}
@@ -934,10 +934,10 @@ export function MoreView({
             </div>
 
             {/* Install App */}
-            <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="tally-card p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Install Tally</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
+                <div className="text-sm font-semibold text-[var(--color-text)]">Install Tally</div>
+                <div className="text-xs text-[var(--color-text-secondary)]">
                   Add to home screen for offline use &amp; quick Add shortcuts.
                 </div>
               </div>
@@ -945,7 +945,7 @@ export function MoreView({
             </div>
 
             {/* Delete All Data */}
-            <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-rose-200 dark:border-rose-500/30 p-5 space-y-3">
+            <div className="rounded-2xl bg-[var(--color-surface)] border border-rose-200 dark:border-rose-500/30 p-5 space-y-3">
               <div>
                 <h3 className="text-sm font-semibold text-rose-700 dark:text-rose-400">
                   Delete all my data
@@ -1124,17 +1124,17 @@ export function MoreView({
       </div>
 
       {/* Quick language switcher right on More */}
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
-          <Languages className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+      <div className="tally-card px-4 py-3 flex items-center justify-between gap-3">
+        <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--color-text)]">
+          <Languages className="w-4 h-4 tally-text-primary" />
           {t(lang, 'language')}
         </span>
-        <div className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">
+        <div className="inline-flex p-0.5 rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)]/70">
           <button
             type="button"
             onClick={() => onUpdateSettings({ language: 'en' })}
             className={`min-h-[32px] px-3 rounded-md text-xs font-semibold ${
-              lang === 'en' ? 'bg-white dark:bg-[#161B22] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'
+              lang === 'en' ? 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] shadow-sm' : 'text-[var(--color-text-secondary)]'
             }`}
           >
             English
@@ -1143,7 +1143,7 @@ export function MoreView({
             type="button"
             onClick={() => onUpdateSettings({ language: 'ur' })}
             className={`min-h-[32px] px-3 rounded-md text-xs font-semibold ${
-              lang === 'ur' ? 'bg-white dark:bg-[#161B22] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'
+              lang === 'ur' ? 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] shadow-sm' : 'text-[var(--color-text-secondary)]'
             }`}
           >
             اردو

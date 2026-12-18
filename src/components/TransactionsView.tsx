@@ -13,6 +13,7 @@ import type { AppData, Transaction, TransactionType } from '../types';
 import { t } from '../utils/i18n';
 import { AmountPair } from './AmountPair';
 import { CategoryIcon } from './CategoryIcon';
+import { EmptyStateIllustration } from './EmptyStateIllustration';
 
 interface TransactionsViewProps {
   data: AppData;
@@ -168,10 +169,10 @@ export function TransactionsView({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
             {t(lang, 'transactions')}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+          <p className="text-xs text-[var(--color-text-secondary)] tabular-nums mt-0.5">
             {filtered.length} of {transactions.length} entries · Swipe left on mobile or Select to delete
           </p>
         </div>
@@ -184,10 +185,10 @@ export function TransactionsView({
               setSelectedIds(new Set());
               setSwipedId(null);
             }}
-            className={`min-h-[40px] px-3.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+            className={`tally-press min-h-[40px] px-3.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               selectMode
-                ? 'border-teal-700 bg-teal-50 text-teal-800 dark:border-teal-500 dark:bg-teal-500/15 dark:text-teal-300'
-                : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]'
+                : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-bg)]'
             }`}
           >
             <CheckSquare className="w-3.5 h-3.5" />
@@ -196,7 +197,7 @@ export function TransactionsView({
           <button
             type="button"
             onClick={() => onQuickAdd('expense')}
-            className="min-h-[40px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            className="tally-press min-h-[40px] px-4 rounded-xl tally-btn-primary text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             Add
@@ -205,10 +206,10 @@ export function TransactionsView({
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-3 space-y-3">
+      <div className="tally-card p-3 space-y-3">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <Search className="w-4 h-4 text-[var(--color-text-secondary)] absolute start-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <label htmlFor="tx-search" className="sr-only">Search transactions</label>
             <input
               id="tx-search"
@@ -220,7 +221,7 @@ export function TransactionsView({
                 if (scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0;
               }}
               placeholder="Search note, category, account, tag, currency..."
-              className="w-full min-h-[44px] ps-9 pe-3 rounded-xl bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400"
+              className="w-full min-h-[44px] ps-9 pe-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-secondary)]"
             />
           </div>
 
@@ -229,10 +230,10 @@ export function TransactionsView({
               type="button"
               onClick={() => setShowFilters((v) => !v)}
               aria-expanded={showFilters}
-              className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+              className={`tally-press min-h-[44px] px-3.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                 showFilters || activeFilterCount > 0
-                  ? 'border-teal-700 bg-teal-50/70 text-teal-800 dark:border-teal-500 dark:bg-teal-500/15 dark:text-teal-300'
-                  : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                  ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]'
+                  : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]'
               }`}
             >
               <Filter className="w-3.5 h-3.5" />
@@ -244,7 +245,7 @@ export function TransactionsView({
               id="tx-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-medium text-slate-700 dark:text-slate-200 flex-1 sm:flex-none"
+              className="min-h-[44px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-medium text-[var(--color-text)] flex-1 sm:flex-none"
             >
               <option value="date-desc">Newest first</option>
               <option value="date-asc">Oldest first</option>
@@ -264,7 +265,7 @@ export function TransactionsView({
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
               aria-label="From date"
-              className="w-full min-h-[38px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono"
+              className="w-full min-h-[38px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-mono text-[var(--color-text)]"
             />
           </div>
           <div>
@@ -275,20 +276,20 @@ export function TransactionsView({
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
               aria-label="To date"
-              className="w-full min-h-[38px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono"
+              className="w-full min-h-[38px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-mono text-[var(--color-text)]"
             />
           </div>
         </div>
 
         {showFilters && (
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div className="pt-3 border-t border-[var(--color-border)] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             <div>
-              <label htmlFor="flt-type" className="block text-[11px] font-medium text-slate-500 mb-1">Type</label>
+              <label htmlFor="flt-type" className="block text-[11px] font-medium text-[var(--color-text-secondary)] mb-1">Type</label>
               <select
                 id="flt-type"
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value as 'all' | TransactionType)}
-                className="w-full min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                className="w-full min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs text-[var(--color-text)]"
               >
                 <option value="all">All types</option>
                 <option value="expense">Expense</option>
@@ -297,12 +298,12 @@ export function TransactionsView({
               </select>
             </div>
             <div>
-              <label htmlFor="flt-cat" className="block text-[11px] font-medium text-slate-500 mb-1">Category</label>
+              <label htmlFor="flt-cat" className="block text-[11px] font-medium text-[var(--color-text-secondary)] mb-1">Category</label>
               <select
                 id="flt-cat"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                className="w-full min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs text-[var(--color-text)]"
               >
                 <option value="all">All categories</option>
                 {categories.map((c) => (
@@ -311,12 +312,12 @@ export function TransactionsView({
               </select>
             </div>
             <div>
-              <label htmlFor="flt-acc" className="block text-[11px] font-medium text-slate-500 mb-1">Account</label>
+              <label htmlFor="flt-acc" className="block text-[11px] font-medium text-[var(--color-text-secondary)] mb-1">Account</label>
               <select
                 id="flt-acc"
                 value={accountFilter}
                 onChange={(e) => setAccountFilter(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                className="w-full min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs text-[var(--color-text)]"
               >
                 <option value="all">All accounts</option>
                 {accounts.map((a) => (
@@ -325,12 +326,12 @@ export function TransactionsView({
               </select>
             </div>
             <div>
-              <label htmlFor="flt-tag" className="block text-[11px] font-medium text-slate-500 mb-1">Tag</label>
+              <label htmlFor="flt-tag" className="block text-[11px] font-medium text-[var(--color-text-secondary)] mb-1">Tag</label>
               <select
                 id="flt-tag"
                 value={tagFilter}
                 onChange={(e) => setTagFilter(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                className="w-full min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs text-[var(--color-text)]"
               >
                 <option value="">Any tag</option>
                 {allTags.map((tg) => (
@@ -339,25 +340,25 @@ export function TransactionsView({
               </select>
             </div>
             <div>
-              <label htmlFor="flt-min" className="block text-[11px] font-medium text-slate-500 mb-1">Min amount</label>
+              <label htmlFor="flt-min" className="block text-[11px] font-medium text-[var(--color-text-secondary)] mb-1">Min amount</label>
               <input
                 id="flt-min"
                 type="number"
                 value={minAmount}
                 onChange={(e) => setMinAmount(e.target.value)}
                 placeholder="0"
-                className="w-full min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono tabular-nums"
+                className="w-full min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-mono tabular-nums text-[var(--color-text)]"
               />
             </div>
             <div>
-              <label htmlFor="flt-max" className="block text-[11px] font-medium text-slate-500 mb-1">Max amount</label>
+              <label htmlFor="flt-max" className="block text-[11px] font-medium text-[var(--color-text-secondary)] mb-1">Max amount</label>
               <input
                 id="flt-max"
                 type="number"
                 value={maxAmount}
                 onChange={(e) => setMaxAmount(e.target.value)}
                 placeholder="Any"
-                className="w-full min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono tabular-nums"
+                className="w-full min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-mono tabular-nums text-[var(--color-text)]"
               />
             </div>
             {activeFilterCount > 0 && (
@@ -365,7 +366,7 @@ export function TransactionsView({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline min-h-[32px]"
+                  className="text-xs font-semibold tally-text-primary hover:underline min-h-[32px]"
                 >
                   Clear all filters
                 </button>
@@ -377,7 +378,7 @@ export function TransactionsView({
 
       {/* Bulk action bar */}
       {selectMode && (
-        <div className="rounded-2xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="rounded-2xl bg-[var(--color-text)] text-[var(--color-surface)] px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-3 text-xs font-medium">
             <span className="tabular-nums">{selectedIds.size} selected</span>
             <button
@@ -399,7 +400,7 @@ export function TransactionsView({
               aria-label="Move selected to category"
               value={bulkCategory}
               onChange={(e) => setBulkCategory(e.target.value)}
-              className="min-h-[36px] px-2.5 rounded-lg bg-slate-800 dark:bg-white text-white dark:text-slate-900 text-xs border border-slate-700 dark:border-slate-300"
+              className="min-h-[36px] px-2.5 rounded-lg bg-[var(--color-surface)] text-[var(--color-text)] text-xs border border-[var(--color-border)]"
             >
               <option value="">Set category...</option>
               {categories.map((c) => (
@@ -410,7 +411,7 @@ export function TransactionsView({
               type="button"
               disabled={!bulkCategory || selectedIds.size === 0}
               onClick={handleBulkRecat}
-              className="min-h-[36px] px-3 rounded-lg bg-teal-600 text-white text-xs font-semibold disabled:opacity-40"
+              className="min-h-[36px] px-3 rounded-lg tally-btn-primary text-xs font-semibold disabled:opacity-40"
             >
               Apply
             </button>
@@ -418,7 +419,7 @@ export function TransactionsView({
               type="button"
               disabled={selectedIds.size === 0}
               onClick={handleBulkDelete}
-              className="min-h-[36px] px-3 rounded-lg bg-rose-600 text-white text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+              className="min-h-[36px] px-3 rounded-lg bg-[var(--color-danger)] text-white text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Delete
@@ -428,18 +429,19 @@ export function TransactionsView({
       )}
 
       {/* Virtualized Transaction List */}
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+      <div className="tally-card overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="px-6 py-14 text-center">
-            <p className="text-sm font-medium text-slate-900 dark:text-white">No matching transactions</p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <div className="px-6 py-12 text-center">
+            <EmptyStateIllustration kind="transactions" className="w-28 h-24 mb-2" />
+            <p className="text-sm font-semibold text-[var(--color-text)]">No matching transactions</p>
+            <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
               Try loosening your search or filters, or add a new entry.
             </p>
             {(activeFilterCount > 0 || query) && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-4 min-h-[40px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="mt-4 min-h-[40px] px-4 rounded-xl border border-[var(--color-border)] text-xs font-medium text-[var(--color-text)] hover:bg-[var(--color-bg)]"
               >
                 Reset filters
               </button>
@@ -474,7 +476,7 @@ export function TransactionsView({
                     : splitLabel ?? cat?.name ?? 'Uncategorized');
                 const meta = [
                   tx.type === 'transfer'
-                    ? `${acc?.name ?? ''} → ${toAcc?.name ?? ''}`
+                    ? `Transfer · ${acc?.name ?? ''} → ${toAcc?.name ?? ''}`
                     : `${splitLabel ?? cat?.name ?? 'Other'}${tx.subcategory && !splitLabel ? ` / ${tx.subcategory}` : ''}`,
                   acc?.name ?? '',
                   tx.date,
@@ -493,7 +495,7 @@ export function TransactionsView({
                       right: 0,
                       height: ROW_HEIGHT,
                     }}
-                    className="border-b border-slate-100 dark:border-slate-800/80 overflow-hidden relative"
+                    className="border-b border-[var(--color-border)] overflow-hidden relative"
                     onTouchStart={(e) => {
                       if (selectMode) return;
                       touchStartX.current = e.touches[0].clientX;
@@ -515,7 +517,7 @@ export function TransactionsView({
                             setSwipedId(null);
                             onBulkDelete([tx.id]);
                           }}
-                          className="w-full h-full bg-rose-600 text-white text-xs font-semibold inline-flex items-center justify-center gap-1"
+                          className="w-full h-full bg-[var(--color-danger)] text-white text-xs font-semibold inline-flex items-center justify-center gap-1"
                           aria-label={`Delete ${title}`}
                         >
                           <Trash2 className="w-4 h-4" />
@@ -527,8 +529,8 @@ export function TransactionsView({
                     <div
                       className={`h-full w-full flex items-center px-3.5 sm:px-4 gap-3 transition-transform duration-150 ${
                         isSelected
-                          ? 'bg-teal-50/70 dark:bg-teal-500/10'
-                          : 'bg-white dark:bg-[#161B22] hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                          ? 'bg-[var(--color-primary-soft)]/50'
+                          : 'bg-[var(--color-surface)] hover:bg-[var(--color-bg)]'
                       } ${isSwiped ? '-translate-x-24' : 'translate-x-0'}`}
                     >
                       {selectMode && (
@@ -536,9 +538,9 @@ export function TransactionsView({
                           type="button"
                           onClick={() => toggleSelect(tx.id)}
                           aria-label={`Select ${title}`}
-                          className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-teal-700 dark:text-teal-400"
+                          className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center tally-text-primary"
                         >
-                          {isSelected ? <CheckSquare className="w-5 h-5" /> : <Square className="w-5 h-5 text-slate-400" />}
+                          {isSelected ? <CheckSquare className="w-5 h-5" /> : <Square className="w-5 h-5 text-[var(--color-text-secondary)]" />}
                         </button>
                       )}
 
@@ -555,15 +557,15 @@ export function TransactionsView({
                         className="flex-1 min-w-0 flex items-center gap-3 text-start h-full"
                       >
                         {tx.type === 'transfer' ? (
-                          <CategoryIcon icon="repeat" color="#475569" />
+                          <CategoryIcon icon="repeat" color="#6366F1" />
                         ) : (
                           <CategoryIcon icon={cat?.icon ?? 'tag'} color={cat?.color ?? '#64748B'} />
                         )}
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                          <div className="text-sm font-medium text-[var(--color-text)] truncate">
                             {title}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          <div className="text-xs text-[var(--color-text-secondary)] truncate mt-0.5">
                             {meta}
                           </div>
                         </div>
@@ -577,10 +579,10 @@ export function TransactionsView({
                           prefix={tx.type === 'income' ? '+' : tx.type === 'expense' ? '−' : '⇄ '}
                           className={`text-sm font-semibold shrink-0 ${
                             tx.type === 'income'
-                              ? 'text-teal-700 dark:text-teal-400'
+                              ? 'tally-text-income'
                               : tx.type === 'transfer'
-                                ? 'text-slate-600 dark:text-slate-300'
-                                : 'text-slate-900 dark:text-white'
+                                ? 'tally-text-transfer'
+                                : 'text-[var(--color-text)]'
                           }`}
                         />
                       </button>
@@ -590,7 +592,7 @@ export function TransactionsView({
                           type="button"
                           onClick={() => setPreviewReceipt(tx.receiptDataUrl!)}
                           aria-label={`View receipt for ${title}`}
-                          className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-700"
+                          className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:bg-[var(--color-bg)]"
                         >
                           <ImageIcon className="w-4 h-4" />
                         </button>
@@ -607,17 +609,22 @@ export function TransactionsView({
       {/* Receipt preview modal */}
       {previewReceipt && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 animate-fade-in"
           role="dialog"
           aria-modal="true"
           aria-label="Receipt preview"
+          onClick={() => setPreviewReceipt(null)}
         >
-          <div className="relative max-w-md w-full bg-white dark:bg-[#161B22] rounded-2xl p-3 border border-slate-200 dark:border-slate-800 shadow-2xl">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-md w-full bg-[var(--color-surface-elevated)] rounded-2xl p-3 border border-[var(--color-border)]"
+            style={{ boxShadow: 'var(--shadow-elevated)' }}
+          >
             <button
               type="button"
               onClick={() => setPreviewReceipt(null)}
               aria-label="Close receipt preview"
-              className="absolute top-2 end-2 min-w-[40px] min-h-[40px] rounded-full bg-slate-900/70 text-white inline-flex items-center justify-center"
+              className="absolute top-2 end-2 min-w-[40px] min-h-[40px] rounded-full bg-slate-900/75 text-white inline-flex items-center justify-center"
             >
               <X className="w-5 h-5" />
             </button>

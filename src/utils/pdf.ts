@@ -66,16 +66,16 @@ export function exportMonthlyPDFReport(params: {
   // KPI cards
   let y = 40;
   const kpis = [
-    { label: 'Total Income', value: fm(summary.income), color: [15, 118, 110] as const },
-    { label: 'Total Expenses', value: fm(summary.expense), color: [190, 18, 60] as const },
+    { label: 'Total Income', value: fm(summary.income), color: [22, 163, 74] as const },
+    { label: 'Total Expenses', value: fm(summary.expense), color: [225, 29, 72] as const },
     { label: 'Net Saved', value: fm(summary.net), color: [15, 23, 42] as const },
     { label: 'Savings Rate', value: `${summary.savingsRate}%`, color: [15, 23, 42] as const },
   ];
   kpis.forEach((k, i) => {
     const x = 15 + i * 45.5;
-    doc.setDrawColor(226, 232, 240);
-    doc.setFillColor(248, 250, 252);
-    doc.roundedRect(x, y, 43, 19, 2, 2, 'FD');
+    doc.setDrawColor(229, 231, 235);
+    doc.setFillColor(247, 249, 250);
+    doc.roundedRect(x, y, 43, 19, 2.5, 2.5, 'FD');
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(100, 116, 139);
@@ -102,17 +102,17 @@ export function exportMonthlyPDFReport(params: {
   y += 5;
   const maxIE = Math.max(1, summary.income, summary.expense);
   const barMaxW = 140;
-  doc.setFillColor(15, 118, 110);
-  doc.rect(35, y, Math.max(2, (summary.income / maxIE) * barMaxW), 6, 'F');
+  doc.setFillColor(22, 163, 74);
+  doc.roundedRect(35, y, Math.max(3, (summary.income / maxIE) * barMaxW), 6, 1.5, 1.5, 'F');
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.text('Income', 15, y + 4.5);
-  doc.text(fm(summary.income), 37 + Math.max(2, (summary.income / maxIE) * barMaxW), y + 4.5);
+  doc.text(fm(summary.income), 37 + Math.max(3, (summary.income / maxIE) * barMaxW), y + 4.5);
   y += 9;
   doc.setFillColor(225, 29, 72);
-  doc.rect(35, y, Math.max(2, (summary.expense / maxIE) * barMaxW), 6, 'F');
+  doc.roundedRect(35, y, Math.max(3, (summary.expense / maxIE) * barMaxW), 6, 1.5, 1.5, 'F');
   doc.text('Expense', 15, y + 4.5);
-  doc.text(fm(summary.expense), 37 + Math.max(2, (summary.expense / maxIE) * barMaxW), y + 4.5);
+  doc.text(fm(summary.expense), 37 + Math.max(3, (summary.expense / maxIE) * barMaxW), y + 4.5);
 
   // Horizontal Category Spending Chart
   y += 14;
@@ -133,8 +133,8 @@ export function exportMonthlyPDFReport(params: {
     const g = Number.parseInt(hex.slice(2, 4), 16) || 118;
     const b = Number.parseInt(hex.slice(4, 6), 16) || 110;
     doc.setFillColor(r, g, b);
-    const bw = Math.max(2, (c.amount / maxCat) * 95);
-    doc.rect(58, y, bw, 4.5, 'F');
+    const bw = Math.max(3, (c.amount / maxCat) * 95);
+    doc.roundedRect(58, y, bw, 4.5, 1.5, 1.5, 'F');
     doc.setTextColor(15, 23, 42);
     doc.text(`${fm(c.amount)} (${c.percent}%)`, 195, y + 3.5, { align: 'right' });
     y += 7;

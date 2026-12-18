@@ -108,18 +108,14 @@ export function getIconComponent(name: string): LucideIcon {
 }
 
 export const CATEGORY_COLORS = [
-  '#0F766E', // Pine Teal
-  '#0284C7', // Cerulean
-  '#2563EB', // Cobalt
-  '#4F46E5', // Indigo
-  '#7C3AED', // Violet
-  '#C026D3', // Fuchsia
-  '#BE123C', // Rose
-  '#DC2626', // Crimson
-  '#EA580C', // Burnt Orange
-  '#D97706', // Amber
-  '#65A30D', // Moss
-  '#059669', // Emerald
-  '#475569', // Slate
-  '#334155', // Charcoal
+  '#0F766E', // Teal
+  '#F59E0B', // Amber
+  '#6366F1', // Indigo
+  '#E11D48', // Rose
+  '#0EA5E9', // Sky
+  '#84CC16', // Lime
+  '#D946EF', // Fuchsia
+  '#F97316', // Orange
+  '#14B8A6', // Aqua
+  '#64748B', // Slate
 ];

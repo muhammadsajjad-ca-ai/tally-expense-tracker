@@ -15,17 +15,25 @@
 }
 
 :root {
-  /* Light Mode — Calm, trustworthy fintech palette */
+  /* Light Mode — Warm, trustworthy fintech palette */
   --color-primary: #0F766E;
   --color-primary-hover: #115E59;
   --color-primary-soft: #CCFBF1;
   --color-primary-text: #115E59;
   --color-on-primary: #FFFFFF;
+  --hero-gradient: linear-gradient(135deg, #0F766E 0%, #0D6E68 58%, #14B8A6 100%);
+  --hero-scrim: linear-gradient(90deg, rgba(4, 47, 46, 0.24) 0%, rgba(4, 47, 46, 0.08) 65%, rgba(4, 47, 46, 0) 100%);
 
   --color-accent: #F59E0B;
   --color-income: #16A34A;
+  --color-income-text: #15803D;
+  --color-income-soft: #DCFCE7;
   --color-expense: #E11D48;
+  --color-expense-text: #BE123C;
+  --color-expense-soft: #FFE4E6;
   --color-transfer: #6366F1;
+  --color-transfer-text: #4338CA;
+  --color-transfer-soft: #E0E7FF;
 
   --color-bg: #F7F9FA;
   --color-surface: #FFFFFF;
@@ -36,25 +44,40 @@
   --color-text-secondary: #64748B;
 
   --color-warning: #F59E0B;
+  --color-warning-text: #B45309;
+  --color-warning-soft: #FEF3C7;
   --color-danger: #DC2626;
+  --color-danger-text: #B91C1C;
+  --color-danger-soft: #FEE2E2;
   --color-info: #0EA5E9;
 
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
-  --shadow-elevated: 0 8px 28px rgba(15, 23, 42, 0.12);
+  --radius-card: 16px;
+  --radius-control: 14px;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.035);
+  --shadow-elevated: 0 10px 30px rgba(15, 23, 42, 0.14);
 }
 
 html.dark {
-  /* Dark Mode — Calm midnight slate */
+  /* Dark Mode — Soft midnight slate (reduced glare on greens/reds) */
   --color-primary: #2DD4BF;
   --color-primary-hover: #14B8A6;
   --color-primary-soft: #134E4A;
   --color-primary-text: #5EEAD4;
   --color-on-primary: #042F2E;
+  --hero-gradient: linear-gradient(135deg, #134E4A 0%, #115E59 55%, #0F766E 100%);
+  --hero-scrim: linear-gradient(90deg, rgba(2, 6, 23, 0.18) 0%, rgba(2, 6, 23, 0) 75%);
 
   --color-accent: #FBBF24;
   --color-income: #4ADE80;
+  --color-income-text: #4ADE80;
+  --color-income-soft: rgba(74, 222, 128, 0.14);
   --color-expense: #FB7185;
+  --color-expense-text: #FB7185;
+  --color-expense-soft: rgba(251, 113, 133, 0.14);
   --color-transfer: #818CF8;
+  --color-transfer-text: #A5B4FC;
+  --color-transfer-soft: rgba(129, 140, 248, 0.15);
 
   --color-bg: #0B1220;
   --color-surface: #111A2C;
@@ -65,11 +88,15 @@ html.dark {
   --color-text-secondary: #94A3B8;
 
   --color-warning: #FBBF24;
+  --color-warning-text: #FCD34D;
+  --color-warning-soft: rgba(251, 191, 36, 0.15);
   --color-danger: #F87171;
+  --color-danger-text: #FCA5A5;
+  --color-danger-soft: rgba(248, 113, 113, 0.15);
   --color-info: #38BDF8;
 
   --shadow-card: none;
-  --shadow-elevated: 0 10px 32px rgba(0, 0, 0, 0.45);
+  --shadow-elevated: 0 12px 36px rgba(0, 0, 0, 0.5);
 }
 
 /* Accent color overrides (Light) */
@@ -79,6 +106,7 @@ html[data-accent="blue"] {
   --color-primary-soft: #DBEAFE;
   --color-primary-text: #1E40AF;
   --color-on-primary: #FFFFFF;
+  --hero-gradient: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 58%, #3B82F6 100%);
 }
 html[data-accent="purple"] {
   --color-primary: #6D28D9;
@@ -86,6 +114,7 @@ html[data-accent="purple"] {
   --color-primary-soft: #EDE9FE;
   --color-primary-text: #5B21B6;
   --color-on-primary: #FFFFFF;
+  --hero-gradient: linear-gradient(135deg, #4C1D95 0%, #6D28D9 58%, #8B5CF6 100%);
 }
 html[data-accent="rose"] {
   --color-primary: #BE123C;
@@ -93,6 +122,7 @@ html[data-accent="rose"] {
   --color-primary-soft: #FFE4E6;
   --color-primary-text: #9F1239;
   --color-on-primary: #FFFFFF;
+  --hero-gradient: linear-gradient(135deg, #881337 0%, #BE123C 58%, #E11D48 100%);
 }
 html[data-accent="amber"] {
   --color-primary: #B45309;
@@ -100,6 +130,7 @@ html[data-accent="amber"] {
   --color-primary-soft: #FEF3C7;
   --color-primary-text: #92400E;
   --color-on-primary: #FFFFFF;
+  --hero-gradient: linear-gradient(135deg, #78350F 0%, #B45309 60%, #D97706 100%);
 }
 
 /* Accent color overrides (Dark) */
@@ -109,6 +140,7 @@ html.dark[data-accent="blue"] {
   --color-primary-soft: #1E3A8A;
   --color-primary-text: #93C5FD;
   --color-on-primary: #0B1220;
+  --hero-gradient: linear-gradient(135deg, #172554 0%, #1E3A8A 55%, #1D4ED8 100%);
 }
 html.dark[data-accent="purple"] {
   --color-primary: #A78BFA;
@@ -116,6 +148,7 @@ html.dark[data-accent="purple"] {
   --color-primary-soft: #3B0764;
   --color-primary-text: #C4B5FD;
   --color-on-primary: #0B1220;
+  --hero-gradient: linear-gradient(135deg, #2E1065 0%, #4C1D95 55%, #6D28D9 100%);
 }
 html.dark[data-accent="rose"] {
   --color-primary: #FB7185;
@@ -123,6 +156,7 @@ html.dark[data-accent="rose"] {
   --color-primary-soft: #4C0519;
   --color-primary-text: #FDA4AF;
   --color-on-primary: #0B1220;
+  --hero-gradient: linear-gradient(135deg, #4C0519 0%, #881337 55%, #BE123C 100%);
 }
 html.dark[data-accent="amber"] {
   --color-primary: #FBBF24;
@@ -130,6 +164,7 @@ html.dark[data-accent="amber"] {
   --color-primary-soft: #451A03;
   --color-primary-text: #FCD34D;
   --color-on-primary: #0B1220;
+  --hero-gradient: linear-gradient(135deg, #451A03 0%, #78350F 55%, #B45309 100%);
 }
 
 @layer base {
@@ -163,6 +198,12 @@ html.dark[data-accent="amber"] {
 
   button, a, input, select, textarea {
     outline-color: var(--color-primary);
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.985);
   }
 
   .tabular-nums {
@@ -182,16 +223,39 @@ html.dark[data-accent="amber"] {
 .tally-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.tally-hero-card {
+  position: relative;
+  overflow: hidden;
+  background-image: var(--hero-gradient);
+  border-radius: var(--radius-card);
+  color: #FFFFFF;
+  box-shadow: 0 12px 30px -12px rgba(15, 118, 110, 0.42);
+}
+
+html.dark .tally-hero-card {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.65);
 }
 
 .tally-btn-primary {
   background-color: var(--color-primary);
   color: var(--color-on-primary);
+  transition: background-color 180ms ease, transform 140ms ease;
 }
 .tally-btn-primary:hover {
   background-color: var(--color-primary-hover);
+}
+
+.tally-press {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 140ms ease;
+}
+.tally-press:active {
+  transform: scale(0.97);
 }
 
 .tally-nav-active {
@@ -204,15 +268,22 @@ html.dark[data-accent="amber"] {
 }
 
 .tally-text-income {
-  color: var(--color-income);
+  color: var(--color-income-text);
 }
 
 .tally-text-expense {
-  color: var(--color-expense);
+  color: var(--color-expense-text);
 }
 
 .tally-text-transfer {
-  color: var(--color-transfer);
+  color: var(--color-transfer-text);
+}
+
+.tally-bar-track {
+  background-color: rgba(100, 116, 139, 0.14);
+}
+html.dark .tally-bar-track {
+  background-color: rgba(148, 163, 184, 0.14);
 }
 
 @keyframes slideUpSheet {
@@ -266,6 +337,9 @@ html.dark[data-accent="amber"] {
   }
   * {
     transition-duration: 0.01ms !important;
+  }
+  button:not(:disabled):active {
+    transform: none;
   }
 }
 

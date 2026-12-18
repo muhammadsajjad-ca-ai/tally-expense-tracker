@@ -7,6 +7,7 @@ import { GOAL_OPTIONS } from '../data/theme';
 import type { AccountType, AppLanguage, Category, CurrencyCode, ProfileGoal } from '../types';
 import { CategoryIcon } from './CategoryIcon';
 import { BankPicker } from './BankPicker';
+import { FlagBadge } from './FlagBadge';
 
 interface OnboardingViewProps {
   onComplete: (config: {
@@ -96,24 +97,24 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
       <div className="w-full max-w-lg mx-auto">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2.5">
-            <img src="/icon.svg" alt="Tally logo" className="w-8 h-8 rounded-lg" />
+            <img src="./icon.svg" alt="Tally logo" className="w-8 h-8 rounded-lg" />
             <span className="font-display font-bold text-lg tracking-tight">
               {language === 'ur' ? 'ٹیلی' : 'Tally'}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="inline-flex p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-[11px] font-semibold">
+            <div className="inline-flex p-0.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] text-[11px] font-semibold">
               <button
                 type="button"
                 onClick={() => applyLanguage('en')}
-                className={`px-2.5 py-1 rounded-md ${language === 'en' ? 'bg-white dark:bg-[#161B22] text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'}`}
+                className={`px-2.5 py-1 rounded-md ${language === 'en' ? 'tally-nav-active' : 'text-[var(--color-text-secondary)]'}`}
               >
                 EN
               </button>
               <button
                 type="button"
                 onClick={() => applyLanguage('ur')}
-                className={`px-2.5 py-1 rounded-md ${language === 'ur' ? 'bg-white dark:bg-[#161B22] text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'}`}
+                className={`px-2.5 py-1 rounded-md ${language === 'ur' ? 'tally-nav-active' : 'text-[var(--color-text-secondary)]'}`}
               >
                 اردو
               </button>
@@ -158,11 +159,11 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
                     const c = COUNTRIES.find((x) => x.code === code);
                     if (c) setCurrency(c.defaultCurrency);
                   }}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-sm text-[var(--color-text)]"
                 >
                   {COUNTRIES.filter((c) => c.code !== 'GENERIC').map((c) => (
                     <option key={c.code} value={c.code}>
-                      {c.flag} {c.name}
+                      {c.code} · {c.name}
                     </option>
                   ))}
                 </select>
@@ -217,7 +218,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
                     value={currencyQuery}
                     onChange={(e) => setCurrencyQuery(e.target.value)}
                     placeholder="Search currency (PKR, USD, EUR, AED...)"
-                    className="w-full min-h-[40px] pl-8 pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                    className="w-full min-h-[40px] pl-8 pr-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-xs text-[var(--color-text)]"
                   />
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[210px] overflow-y-auto pr-1">
@@ -230,17 +231,18 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
                         onClick={() => setCurrency(c.code)}
                         className={`min-h-[50px] px-2.5 py-2 rounded-xl border text-left transition-colors ${
                           active
-                            ? 'border-teal-700 bg-teal-50/70 dark:border-teal-500 dark:bg-teal-500/10'
-                            : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                            ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50'
+                            : 'border-[var(--color-border)] hover:bg-[var(--color-bg)]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className="font-semibold text-xs text-slate-900 dark:text-white">
-                            {c.flag} {c.code}
+                          <span className="font-semibold text-xs text-[var(--color-text)] inline-flex items-center gap-1.5">
+                            <FlagBadge code={c.code} size="sm" />
+                            {c.code}
                           </span>
-                          <span className="text-[11px] font-mono text-slate-500">{c.symbol}</span>
+                          <span className="text-[11px] font-mono text-[var(--color-text-secondary)]">{c.symbol}</span>
                         </div>
-                        <div className="text-[11px] text-slate-500 truncate mt-0.5">{c.name}</div>
+                        <div className="text-[11px] text-[var(--color-text-secondary)] truncate mt-0.5">{c.name}</div>
                       </button>
                     );
                   })}
@@ -309,11 +311,11 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
                     value={accountName}
                     onChange={(e) => setAccountName(e.target.value)}
                     placeholder="e.g. HBL Salary, Cash"
-                    className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm"
+                    className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-sm text-[var(--color-text)]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="onb-balance" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  <label htmlFor="onb-balance" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
                     Starting balance ({currency})
                   </label>
                   <input
@@ -322,7 +324,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
                     inputMode="decimal"
                     value={balanceInput}
                     onChange={(e) => setBalanceInput(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-base font-mono font-semibold tabular-nums"
+                    className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-base font-mono font-semibold tabular-nums text-[var(--color-text)]"
                   />
                 </div>
               </div>
@@ -366,15 +368,15 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
                       onClick={() => toggleCat(cat.id)}
                       className={`min-h-[50px] px-2.5 py-2 rounded-xl border flex items-center gap-2.5 text-left transition-colors ${
                         active
-                          ? 'border-teal-700 bg-teal-50/60 dark:border-teal-500 dark:bg-teal-500/10'
-                          : 'border-slate-200 dark:border-slate-700 opacity-55 hover:opacity-80'
+                          ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50'
+                          : 'border-[var(--color-border)] opacity-60 hover:opacity-90'
                       }`}
                     >
                       <CategoryIcon icon={cat.icon} color={cat.color} size="sm" />
-                      <span className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate flex-1">
+                      <span className="text-xs font-medium text-[var(--color-text)] truncate flex-1">
                         {cat.name}
                       </span>
-                      {active && <Check className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />}
+                      {active && <Check className="w-3.5 h-3.5 tally-text-primary shrink-0" />}
                     </button>
                   );
                 })}

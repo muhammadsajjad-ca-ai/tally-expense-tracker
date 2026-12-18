@@ -15,6 +15,9 @@ import {
 import { CATEGORY_CHART_PALETTE, getGoalTip } from '../data/theme';
 import { migrateAppData } from './migrate';
 import { createEmptyAppData } from '../data/seed';
+import { getBudgetVisualState } from './finance';
+import { resolveSwPaths } from './registerSW';
+import { resolveFlagCode } from '../components/FlagBadge';
 
 test('getFirstName trims and returns first word safely', () => {
   assert.equal(getFirstName('  Hasnain Ahmed  '), 'Hasnain');
@@ -143,4 +146,60 @@ test('migrateAppData preserves saved records and initializes optional empty prof
   assert.equal(migrated.settings.personalMessagesEnabled, true);
   assert.equal(migrated.settings.messageTone, 'friendly');
   assert.equal(hasProfileData(migrated.settings), false);
+});
+
+test('getBudgetVisualState maps <60 ok, 60-90 warning, >90 over with labels', () => {
+  assert.deepEqual(
+    { level: getBudgetVisualState(0).level, label: getBudgetVisualState(0).label },
+    { level: 'ok', label: 'On track' }
+  );
+  assert.deepEqual(
+    { level: getBudgetVisualState(59).level, label: getBudgetVisualState(59).label },
+    { level: 'ok', label: 'On track' }
+  );
+  assert.deepEqual(
+    { level: getBudgetVisualState(60).level, label: getBudgetVisualState(60).label },
+    { level: 'warning', label: 'Almost there' }
+  );
+  assert.deepEqual(
+    { level: getBudgetVisualState(90).level, label: getBudgetVisualState(90).label },
+    { level: 'warning', label: 'Almost there' }
+  );
+  assert.deepEqual(
+    { level: getBudgetVisualState(91).level, label: getBudgetVisualState(91).label },
+    { level: 'over', label: 'Over' }
+  );
+  assert.deepEqual(
+    { level: getBudgetVisualState(120).level, label: getBudgetVisualState(120).label },
+    { level: 'over', label: 'Over' }
+  );
+});
+
+test('resolveSwPaths uses relative sw.js and scope for root and subpath deployments', () => {
+  assert.deepEqual(resolveSwPaths('https://example.com/'), {
+    probeUrl: 'https://example.com/sw.js',
+    registerUrl: './sw.js',
+    scope: './',
+  });
+  assert.deepEqual(resolveSwPaths('https://user.github.io/tally-expense-tracker/'), {
+    probeUrl: 'https://user.github.io/tally-expense-tracker/sw.js',
+    registerUrl: './sw.js',
+    scope: './',
+  });
+  assert.deepEqual(
+    resolveSwPaths('https://user.github.io/tally-expense-tracker/index.html?action=add-expense#top'),
+    {
+      probeUrl: 'https://user.github.io/tally-expense-tracker/sw.js',
+      registerUrl: './sw.js',
+      scope: './',
+    }
+  );
+});
+
+test('resolveFlagCode resolves supported currencies/countries and returns null for fallback chips', () => {
+  assert.equal(resolveFlagCode('PKR', 'currency'), 'PK');
+  assert.equal(resolveFlagCode('EUR', 'currency'), 'EU');
+  assert.equal(resolveFlagCode('pk', 'country'), 'PK');
+  assert.equal(resolveFlagCode('GENERIC', 'country'), null);
+  assert.equal(resolveFlagCode('XOF', 'currency'), null);
 });

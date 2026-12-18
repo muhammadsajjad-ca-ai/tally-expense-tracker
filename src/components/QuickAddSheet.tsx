@@ -19,7 +19,7 @@ import type {
   TransactionSplit,
   TransactionType,
 } from '../types';
-import { CURRENCY_MAP, formatMoney, getCurrencyMeta } from '../data/currencies';
+import { formatMoney, getCurrencyMeta } from '../data/currencies';
 import { convertCurrency } from '../utils/fx';
 import { suggestCategoryForNote, todayISO } from '../utils/finance';
 import { CategoryIcon } from './CategoryIcon';
@@ -385,14 +385,14 @@ export function QuickAddSheet({
     >
       <button type="button" onClick={onClose} aria-label="Close overlay" className="absolute inset-0 cursor-default" />
 
-      <div className="relative z-10 w-full md:max-w-lg max-h-[94vh] flex flex-col bg-white dark:bg-[#161B22] rounded-t-3xl md:rounded-2xl border-t md:border border-slate-200 dark:border-slate-800 shadow-2xl animate-sheet-up overflow-hidden">
+      <div className="relative z-10 w-full md:max-w-lg max-h-[94vh] flex flex-col bg-[var(--color-surface)] rounded-t-3xl md:rounded-2xl border-t md:border border-[var(--color-border)] shadow-[var(--shadow-elevated)] animate-sheet-up overflow-hidden">
         <div className="md:hidden pt-2.5 pb-1 flex justify-center">
-          <span className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700" aria-hidden="true" />
+          <span className="w-10 h-1 rounded-full bg-[var(--color-border)]" aria-hidden="true" />
         </div>
 
         {/* Header */}
-        <div className="px-4 pt-2 pb-3 flex items-center gap-2 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex-1 grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
+        <div className="px-4 pt-2 pb-3 flex items-center gap-2 border-b border-[var(--color-border)]/70">
+          <div className="flex-1 grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]/60">
             {(['expense', 'income', 'transfer'] as TransactionType[]).map((t) => {
               const active = type === t;
               return (
@@ -403,11 +403,11 @@ export function QuickAddSheet({
                   className={`min-h-[38px] rounded-lg text-xs font-semibold capitalize transition-colors whitespace-nowrap ${
                     active
                       ? t === 'expense'
-                        ? 'bg-white dark:bg-[#161B22] text-rose-700 dark:text-rose-400 shadow-sm'
+                        ? 'bg-[var(--color-expense-soft)] tally-text-expense shadow-sm'
                         : t === 'income'
-                          ? 'bg-white dark:bg-[#161B22] text-teal-700 dark:text-teal-400 shadow-sm'
-                          : 'bg-white dark:bg-[#161B22] text-slate-900 dark:text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400'
+                          ? 'bg-[var(--color-income-soft)] tally-text-income shadow-sm'
+                          : 'bg-[var(--color-transfer-soft)] tally-text-transfer shadow-sm'
+                      : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
                   }`}
                 >
                   {t}
@@ -423,7 +423,7 @@ export function QuickAddSheet({
                 onClose();
               }}
               aria-label="Delete transaction"
-              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[var(--color-expense-text)] hover:bg-[var(--color-expense-soft)]"
             >
               <Trash2 className="w-[18px] h-[18px]" />
             </button>
@@ -432,7 +432,7 @@ export function QuickAddSheet({
             type="button"
             onClick={onClose}
             aria-label="Close quick add"
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[var(--color-text-secondary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -448,11 +448,11 @@ export function QuickAddSheet({
                 id="qa-currency"
                 value={txCurrency}
                 onChange={(e) => setTxCurrency(e.target.value)}
-                className="min-h-[34px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-semibold text-slate-700 dark:text-slate-200"
+                className="min-h-[34px] px-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-semibold text-[var(--color-text)]"
               >
                 {currencyChoices.map((code) => (
                   <option key={code} value={code}>
-                    {CURRENCY_MAP[code]?.flag ?? '💱'} {code}
+                    {code}
                   </option>
                 ))}
               </select>
@@ -460,10 +460,10 @@ export function QuickAddSheet({
                 data-testid="quick-add-amount"
                 className={`text-4xl font-bold font-mono tabular-nums tracking-tight ${
                   type === 'expense'
-                    ? 'text-slate-900 dark:text-white'
+                    ? 'text-[var(--color-text)]'
                     : type === 'income'
-                      ? 'text-teal-700 dark:text-teal-400'
-                      : 'text-slate-700 dark:text-slate-200'
+                      ? 'tally-text-income'
+                      : 'tally-text-transfer'
                 }`}
               >
                 {amountStr}
@@ -471,7 +471,7 @@ export function QuickAddSheet({
             </div>
 
             {convertedPreview !== null && (
-              <p className="mt-1 text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+              <p className="mt-1 text-xs font-mono text-[var(--color-text-secondary)] tabular-nums">
                 ≈ {formatMoney(convertedPreview, displayCurrency)} in {displayCurrency}
               </p>
             )}
@@ -486,7 +486,7 @@ export function QuickAddSheet({
                       setAmountStr(String(val));
                       setError('');
                     }}
-                    className="px-2.5 min-h-[30px] rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono font-medium text-slate-700 dark:text-slate-300 hover:bg-teal-50 hover:text-teal-800 dark:hover:bg-teal-500/15 tabular-nums"
+                    className="px-2.5 min-h-[30px] rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)]/70 text-xs font-mono font-medium text-[var(--color-text)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary-soft)]/50 hover:text-[var(--color-primary-text)] tabular-nums"
                   >
                     {formatMoney(val, txCurrency)}
                   </button>
@@ -496,7 +496,7 @@ export function QuickAddSheet({
           </div>
 
           {error && (
-            <p className="text-center text-xs font-medium text-rose-600 dark:text-rose-400" role="alert">
+            <p className="text-center text-xs font-medium text-[var(--color-danger-text)]" role="alert">
               {error}
             </p>
           )}
@@ -504,10 +504,10 @@ export function QuickAddSheet({
           {/* Category / Split / Transfer */}
           {type !== 'transfer' ? (
             splitMode ? (
-              <div className="space-y-2 rounded-xl border border-teal-200 dark:border-teal-500/30 bg-teal-50/40 dark:bg-teal-500/5 p-3">
+              <div className="space-y-2 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary-soft)]/25 p-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-900 dark:text-white inline-flex items-center gap-1.5">
-                    <SplitSquareHorizontal className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                  <span className="font-semibold text-[var(--color-text)] inline-flex items-center gap-1.5">
+                    <SplitSquareHorizontal className="w-3.5 h-3.5 tally-text-primary" />
                     Split across categories
                   </span>
                   <button
@@ -516,7 +516,7 @@ export function QuickAddSheet({
                       setSplitMode(false);
                       setSplits([]);
                     }}
-                    className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                    className="text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
                   >
                     Single category
                   </button>
@@ -531,7 +531,7 @@ export function QuickAddSheet({
                           prev.map((x) => (x.id === sp.id ? { ...x, categoryId: e.target.value } : x))
                         )
                       }
-                      className="flex-1 min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs"
+                      className="flex-1 min-h-[38px] px-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-xs"
                     >
                       {activeCategories.map((c) => (
                         <option key={c.id} value={c.id}>{c.name}</option>
@@ -550,14 +550,14 @@ export function QuickAddSheet({
                           )
                         )
                       }
-                      className="w-24 min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs font-mono tabular-nums text-right"
+                      className="w-24 min-h-[38px] px-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-xs font-mono tabular-nums text-right"
                     />
                     {splits.length > 2 && (
                       <button
                         type="button"
                         aria-label="Remove split row"
                         onClick={() => setSplits((prev) => prev.filter((x) => x.id !== sp.id))}
-                        className="text-rose-500 min-w-[28px] min-h-[32px] inline-flex items-center justify-center"
+                        className="text-[var(--color-expense-text)] min-w-[28px] min-h-[32px] inline-flex items-center justify-center"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -573,11 +573,11 @@ export function QuickAddSheet({
                         { id: `sp_${Date.now()}`, categoryId: activeCategories[0]?.id ?? '', amount: Math.max(0, Number(splitRemaining.toFixed(2))) },
                       ])
                     }
-                    className="inline-flex items-center gap-1 font-semibold text-teal-700 dark:text-teal-400"
+                    className="inline-flex items-center gap-1 font-semibold tally-text-primary"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add split
                   </button>
-                  <span className={`font-mono tabular-nums font-medium ${Math.abs(splitRemaining) <= 0.02 ? 'text-teal-700 dark:text-teal-400' : 'text-amber-700 dark:text-amber-400'}`}>
+                  <span className={`font-mono tabular-nums font-medium ${Math.abs(splitRemaining) <= 0.02 ? 'tally-text-income' : 'text-[var(--color-warning-text)]'}`}>
                     Remaining: {formatMoney(splitRemaining, txCurrency)}
                   </span>
                 </div>
@@ -585,12 +585,12 @@ export function QuickAddSheet({
             ) : (
               <div>
                 <div className="flex items-center justify-between mb-1.5 gap-2">
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-medium text-[var(--color-text-secondary)]">
                     Category
                   </span>
                   <div className="flex items-center gap-2">
                     {suggestedCatObj && smartSuggestion && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 dark:text-teal-400 truncate max-w-[180px]">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium tally-text-primary truncate max-w-[180px]">
                         <Sparkles className="w-3 h-3 shrink-0" />
                         “{smartSuggestion.keyword}” → {suggestedCatObj.name}
                       </span>
@@ -599,7 +599,7 @@ export function QuickAddSheet({
                       <button
                         type="button"
                         onClick={enableSplit}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold tally-text-primary hover:underline whitespace-nowrap"
                       >
                         <SplitSquareHorizontal className="w-3 h-3" />
                         Split
@@ -622,12 +622,12 @@ export function QuickAddSheet({
                         }}
                         className={`p-1.5 rounded-xl border flex flex-col items-center gap-1 min-h-[60px] justify-center transition-colors ${
                           active
-                            ? 'border-teal-700 bg-teal-50/70 dark:border-teal-500 dark:bg-teal-500/10'
-                            : 'border-transparent bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50'
+                            : 'border-transparent bg-[var(--color-bg)] hover:border-[var(--color-border)]'
                         }`}
                       >
                         <CategoryIcon icon={cat.icon} color={cat.color} size="sm" />
-                        <span className="text-[11px] font-medium text-slate-800 dark:text-slate-200 leading-tight text-center line-clamp-1">
+                        <span className="text-[11px] font-medium text-[var(--color-text)] leading-tight text-center line-clamp-1">
                           {cat.name}
                         </span>
                       </button>
@@ -639,14 +639,14 @@ export function QuickAddSheet({
           ) : (
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="qa-from-acc" className="block text-xs font-medium text-slate-500 mb-1">
+                <label htmlFor="qa-from-acc" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
                   From account
                 </label>
                 <select
                   id="qa-from-acc"
                   value={accountId}
                   onChange={(e) => handleAccountChange(e.target.value)}
-                  className="w-full min-h-[42px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-medium"
+                  className="w-full min-h-[42px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs font-medium"
                 >
                   {selectableAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -656,14 +656,14 @@ export function QuickAddSheet({
                 </select>
               </div>
               <div>
-                <label htmlFor="qa-to-acc" className="block text-xs font-medium text-slate-500 mb-1">
+                <label htmlFor="qa-to-acc" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
                   To account
                 </label>
                 <select
                   id="qa-to-acc"
                   value={toAccountId}
                   onChange={(e) => setToAccountId(e.target.value)}
-                  className="w-full min-h-[42px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-medium"
+                  className="w-full min-h-[42px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs font-medium"
                 >
                   {selectableAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -674,7 +674,7 @@ export function QuickAddSheet({
               </div>
               {isCrossCurrencyTransfer && toAcc && (
                 <div className="col-span-2">
-                  <label htmlFor="qa-to-amt" className="block text-xs font-medium text-slate-500 mb-1">
+                  <label htmlFor="qa-to-amt" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
                     Received in {toAcc.currency} (suggested: {suggestedToAmount})
                   </label>
                   <input
@@ -684,7 +684,7 @@ export function QuickAddSheet({
                     value={toAmountStr}
                     onChange={(e) => setToAmountStr(e.target.value)}
                     placeholder={String(suggestedToAmount)}
-                    className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm font-mono tabular-nums"
+                    className="w-full min-h-[42px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm font-mono tabular-nums"
                   />
                 </div>
               )}
@@ -700,7 +700,7 @@ export function QuickAddSheet({
                   id="qa-account"
                   value={accountId}
                   onChange={(e) => handleAccountChange(e.target.value)}
-                  className="w-full min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-medium"
+                  className="w-full min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs font-medium"
                 >
                   {selectableAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -717,7 +717,7 @@ export function QuickAddSheet({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-medium font-mono"
+                className="w-full min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs font-medium font-mono"
               />
             </div>
           </div>
@@ -730,13 +730,13 @@ export function QuickAddSheet({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Note or merchant (e.g. Coffee, Uber)"
-              className="flex-1 min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm placeholder:text-slate-400"
+              className="flex-1 min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm placeholder:text-[var(--color-text-secondary)]"
             />
             <button
               type="button"
               onClick={() => setShowDetails((v) => !v)}
               aria-expanded={showDetails}
-              className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 whitespace-nowrap"
+              className="min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text)] inline-flex items-center gap-1 whitespace-nowrap"
             >
               More
               {showDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -744,13 +744,13 @@ export function QuickAddSheet({
           </div>
 
           {showDetails && (
-            <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+            <div className="space-y-2 pt-1 border-t border-[var(--color-border)]/70">
               {type !== 'transfer' && !splitMode && selectedCategory && selectedCategory.subcategories.length > 0 && (
                 <select
                   aria-label="Subcategory"
                   value={subcategory}
                   onChange={(e) => setSubcategory(e.target.value)}
-                  className="w-full min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
                 >
                   <option value="">No subcategory</option>
                   {selectedCategory.subcategories.map((s) => (
@@ -764,22 +764,22 @@ export function QuickAddSheet({
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 placeholder="Tags (comma separated, e.g. work, dinner)"
-                className="w-full min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
               />
               <div className="flex items-center gap-3">
                 <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={handleReceiptPick} className="hidden" />
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="min-h-[40px] px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 inline-flex items-center gap-2"
+                  className="min-h-[40px] px-3 rounded-xl border border-dashed border-[var(--color-border)] text-xs font-medium text-[var(--color-text)] inline-flex items-center gap-2 hover:border-[var(--color-primary)]/50"
                 >
                   <Camera className="w-4 h-4" />
                   {receiptDataUrl ? 'Replace receipt' : 'Attach receipt photo'}
                 </button>
                 {receiptDataUrl && (
                   <div className="flex items-center gap-2">
-                    <img src={receiptDataUrl} alt="Receipt preview" className="w-9 h-9 rounded-lg object-cover border border-slate-200 dark:border-slate-700" />
-                    <button type="button" onClick={() => setReceiptDataUrl(undefined)} className="text-xs text-rose-600 hover:underline">
+                    <img src={receiptDataUrl} alt="Receipt preview" className="w-9 h-9 rounded-lg object-cover border border-[var(--color-border)]" />
+                    <button type="button" onClick={() => setReceiptDataUrl(undefined)} className="text-xs text-[var(--color-expense-text)] hover:underline">
                       Remove
                     </button>
                   </div>
@@ -790,30 +790,30 @@ export function QuickAddSheet({
         </div>
 
         {/* Keypad */}
-        <div className="px-4 pt-2 pb-safe pb-3.5 bg-slate-50/90 dark:bg-[#0D1117]/90 border-t border-slate-200/80 dark:border-slate-800">
+        <div className="px-4 pt-2 pb-safe pb-3.5 bg-[var(--color-bg)] border-t border-[var(--color-border)]">
           <div className="grid grid-cols-4 gap-1.5">
             {['7', '8', '9'].map((k) => (
-              <button key={k} type="button" onClick={() => pressKey(k)} className="h-11 rounded-xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 text-lg font-semibold font-mono active:scale-[0.97] tabular-nums">{k}</button>
+              <button key={k} type="button" onClick={() => pressKey(k)} className="h-11 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] text-lg font-semibold font-mono active:scale-[0.97] tabular-nums">{k}</button>
             ))}
-            <button type="button" onClick={() => pressKey('back')} aria-label="Backspace digit" className="h-11 rounded-xl bg-slate-200/70 dark:bg-slate-800 flex items-center justify-center active:scale-[0.97]">
+            <button type="button" onClick={() => pressKey('back')} aria-label="Backspace digit" className="h-11 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border)]/70 text-[var(--color-text)] flex items-center justify-center active:scale-[0.97]">
               <Delete className="w-5 h-5" />
             </button>
             {['4', '5', '6'].map((k) => (
-              <button key={k} type="button" onClick={() => pressKey(k)} className="h-11 rounded-xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 text-lg font-semibold font-mono active:scale-[0.97] tabular-nums">{k}</button>
+              <button key={k} type="button" onClick={() => pressKey(k)} className="h-11 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] text-lg font-semibold font-mono active:scale-[0.97] tabular-nums">{k}</button>
             ))}
-            <button type="button" onClick={() => pressKey('clear')} aria-label="Clear amount" className="h-11 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs font-semibold active:scale-[0.97]">Clear</button>
+            <button type="button" onClick={() => pressKey('clear')} aria-label="Clear amount" className="h-11 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border)]/70 text-[var(--color-text)] text-xs font-semibold active:scale-[0.97]">Clear</button>
             {['1', '2', '3'].map((k) => (
-              <button key={k} type="button" onClick={() => pressKey(k)} className="h-11 rounded-xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 text-lg font-semibold font-mono active:scale-[0.97] tabular-nums">{k}</button>
+              <button key={k} type="button" onClick={() => pressKey(k)} className="h-11 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] text-lg font-semibold font-mono active:scale-[0.97] tabular-nums">{k}</button>
             ))}
             <button
               type="button"
               onClick={handleSubmit}
-              className="row-span-2 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 text-white text-sm font-semibold active:scale-[0.97] flex items-center justify-center shadow-sm"
+              className="row-span-2 rounded-xl tally-btn-primary tally-press text-sm font-semibold flex items-center justify-center shadow-sm"
             >
               {editingTransaction ? 'Update' : 'Save'}
             </button>
-            <button type="button" onClick={() => pressKey('0')} className="col-span-2 h-11 rounded-xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 text-lg font-semibold font-mono active:scale-[0.97] tabular-nums">0</button>
-            <button type="button" onClick={() => pressKey('.')} className="h-11 rounded-xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 text-xl font-semibold font-mono active:scale-[0.97]">.</button>
+            <button type="button" onClick={() => pressKey('0')} className="col-span-2 h-11 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] text-lg font-semibold font-mono active:scale-[0.97] tabular-nums">0</button>
+            <button type="button" onClick={() => pressKey('.')} className="h-11 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] text-xl font-semibold font-mono active:scale-[0.97]">.</button>
           </div>
         </div>
       </div>

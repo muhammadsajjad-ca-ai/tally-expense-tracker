@@ -116,71 +116,71 @@ export function CSVImportMapper({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="Map CSV columns">
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-2xl">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-4 shadow-[var(--shadow-elevated)]">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Map CSV / Statement Columns</h2>
-            <p className="text-xs text-slate-500">{rows.length - 1} rows detected</p>
+            <h2 className="text-base font-bold text-[var(--color-text)]">Map CSV / Statement Columns</h2>
+            <p className="text-xs text-[var(--color-text-secondary)]">{rows.length - 1} rows detected</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-500">
+          <button type="button" onClick={onClose} aria-label="Close" className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 text-xs">
           <div>
-            <label className="block text-slate-500 mb-1">Import into account</label>
-            <select value={targetAccountId} onChange={(e) => setTargetAccountId(e.target.value)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117]">
+            <label className="block text-[var(--color-text-secondary)] mb-1">Import into account</label>
+            <select value={targetAccountId} onChange={(e) => setTargetAccountId(e.target.value)} className="w-full min-h-[38px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]">
               {accounts.map((a) => (
                 <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>
               ))}
             </select>
           </div>
           <div>
-            <label className="block text-slate-500 mb-1">Date column</label>
-            <select value={dateCol} onChange={(e) => setDateCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117]">{colOptions}</select>
+            <label className="block text-[var(--color-text-secondary)] mb-1">Date column</label>
+            <select value={dateCol} onChange={(e) => setDateCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]">{colOptions}</select>
           </div>
           <div>
-            <label className="block text-slate-500 mb-1">Amount column (single)</label>
-            <select value={amountCol} onChange={(e) => setAmountCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117]">{colOptions}</select>
+            <label className="block text-[var(--color-text-secondary)] mb-1">Amount column (single)</label>
+            <select value={amountCol} onChange={(e) => setAmountCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]">{colOptions}</select>
           </div>
           <div>
-            <label className="block text-slate-500 mb-1">Type column (optional)</label>
-            <select value={typeCol} onChange={(e) => setTypeCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117]">{colOptions}</select>
+            <label className="block text-[var(--color-text-secondary)] mb-1">Type column (optional)</label>
+            <select value={typeCol} onChange={(e) => setTypeCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]">{colOptions}</select>
           </div>
           <div>
-            <label className="block text-slate-500 mb-1">OR Debit / Withdrawal col</label>
-            <select value={debitCol} onChange={(e) => setDebitCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117]">{colOptions}</select>
+            <label className="block text-[var(--color-text-secondary)] mb-1">OR Debit / Withdrawal col</label>
+            <select value={debitCol} onChange={(e) => setDebitCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]">{colOptions}</select>
           </div>
           <div>
-            <label className="block text-slate-500 mb-1">OR Credit / Deposit col</label>
-            <select value={creditCol} onChange={(e) => setCreditCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117]">{colOptions}</select>
+            <label className="block text-[var(--color-text-secondary)] mb-1">OR Credit / Deposit col</label>
+            <select value={creditCol} onChange={(e) => setCreditCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]">{colOptions}</select>
           </div>
           <div>
-            <label className="block text-slate-500 mb-1">Description / Note</label>
-            <select value={noteCol} onChange={(e) => setNoteCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117]">{colOptions}</select>
+            <label className="block text-[var(--color-text-secondary)] mb-1">Description / Note</label>
+            <select value={noteCol} onChange={(e) => setNoteCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]">{colOptions}</select>
           </div>
           <div>
-            <label className="block text-slate-500 mb-1">Category (optional)</label>
-            <select value={catCol} onChange={(e) => setCatCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117]">{colOptions}</select>
+            <label className="block text-[var(--color-text-secondary)] mb-1">Category (optional)</label>
+            <select value={catCol} onChange={(e) => setCatCol(Number(e.target.value))} className="w-full min-h-[38px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]">{colOptions}</select>
           </div>
         </div>
 
         {sample.length > 0 && (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">
             <table className="w-full text-[11px] text-left">
-              <thead className="bg-slate-50 dark:bg-slate-800/60">
+              <thead className="bg-[var(--color-bg)] text-[var(--color-text-secondary)]">
                 <tr>
                   {headers.slice(0, 6).map((h, i) => (
                     <th key={i} className="px-2 py-1.5 font-semibold whitespace-nowrap">{h || `Col ${i + 1}`}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[var(--color-border)]/70">
                 {sample.map((r, ri) => (
                   <tr key={ri}>
                     {headers.slice(0, 6).map((_, ci) => (
-                      <td key={ci} className="px-2 py-1.5 truncate max-w-[120px]">{r[ci] ?? ''}</td>
+                      <td key={ci} className="px-2 py-1.5 truncate max-w-[120px] text-[var(--color-text)]">{r[ci] ?? ''}</td>
                     ))}
                   </tr>
                 ))}
@@ -190,8 +190,8 @@ export function CSVImportMapper({
         )}
 
         <div className="flex gap-2">
-          <button type="button" onClick={onClose} className="flex-1 min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium">Cancel</button>
-          <button type="button" onClick={handleConfirm} className="flex-1 min-h-[42px] rounded-xl bg-teal-700 text-white text-xs font-semibold">
+          <button type="button" onClick={onClose} className="flex-1 min-h-[42px] rounded-xl border border-[var(--color-border)] text-[var(--color-text)] text-xs font-medium hover:bg-black/[0.03] dark:hover:bg-white/[0.04]">Cancel</button>
+          <button type="button" onClick={handleConfirm} className="flex-1 min-h-[42px] rounded-xl tally-btn-primary tally-press text-xs font-semibold">
             Import rows
           </button>
         </div>

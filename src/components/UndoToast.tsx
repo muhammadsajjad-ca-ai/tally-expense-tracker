@@ -23,40 +23,34 @@ interface UndoToastProps {
 
 const FRIENDLY_STYLES: Record<
   FriendlyToast['kind'],
-  { border: string; iconBg: string; iconColor: string; Icon: typeof CheckCircle2 }
+  { iconBg: string; iconColor: string; Icon: typeof CheckCircle2 }
 > = {
   income: {
-    border: 'border-s-[var(--color-income)]',
     iconBg: 'bg-green-500/15',
     iconColor: 'text-[var(--color-income)]',
     Icon: ArrowDownLeft,
   },
   expense: {
-    border: 'border-s-[var(--color-expense)]',
     iconBg: 'bg-rose-500/15',
     iconColor: 'text-[var(--color-expense)]',
     Icon: ArrowUpRight,
   },
   transfer: {
-    border: 'border-s-[var(--color-transfer)]',
     iconBg: 'bg-indigo-500/15',
     iconColor: 'text-[var(--color-transfer)]',
     Icon: ArrowLeftRight,
   },
   warning: {
-    border: 'border-s-[var(--color-warning)]',
     iconBg: 'bg-amber-500/15',
     iconColor: 'text-[var(--color-warning)]',
     Icon: AlertTriangle,
   },
   milestone: {
-    border: 'border-s-[var(--color-accent)]',
     iconBg: 'bg-amber-500/15',
     iconColor: 'text-[var(--color-accent)]',
     Icon: Sparkles,
   },
   info: {
-    border: 'border-s-[var(--color-primary)]',
     iconBg: 'bg-[var(--color-primary-soft)]',
     iconColor: 'text-[var(--color-primary-text)]',
     Icon: CheckCircle2,
@@ -118,7 +112,7 @@ export function UndoToast({
             role="status"
             aria-live="polite"
             data-testid="friendly-toast"
-            className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl bg-[var(--color-surface-elevated)] text-[var(--color-text)] border border-[var(--color-border)] border-s-4 ${style.border} text-sm shadow-[var(--shadow-elevated)] animate-toast-in max-w-md w-full md:w-auto`}
+            className="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl bg-[var(--color-surface-elevated)] text-[var(--color-text)] border border-[var(--color-border)] text-sm shadow-[var(--shadow-elevated)] animate-toast-in max-w-md w-full md:w-auto"
           >
             <span
               className={`w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0 ${style.iconBg} ${style.iconColor}`}

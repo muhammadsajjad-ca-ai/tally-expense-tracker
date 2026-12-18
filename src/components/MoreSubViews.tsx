@@ -8,7 +8,6 @@ import {
   Check,
   Plus,
   RefreshCw,
-  Repeat,
   Search,
   Sparkles,
   Trash2,
@@ -37,6 +36,8 @@ import { AmountPair } from './AmountPair';
 import { BankBadge } from './BankBadge';
 import { BankPicker } from './BankPicker';
 import { CategoryIcon } from './CategoryIcon';
+import { EmptyStateIllustration } from './EmptyStateIllustration';
+import { FlagBadge } from './FlagBadge';
 
 /* ---------------- ACCOUNTS ---------------- */
 export function AccountsManager({
@@ -105,8 +106,8 @@ export function AccountsManager({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Accounts &amp; Banks</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h2 className="text-lg font-bold text-[var(--color-text)]">Accounts &amp; Banks</h2>
+          <p className="text-xs text-[var(--color-text-secondary)]">
             Searchable banks &amp; wallets by country, multiple accounts per bank, reorder &amp; archive.
           </p>
         </div>
@@ -124,7 +125,7 @@ export function AccountsManager({
               countryCode: data.settings.countryCode,
             });
           }}
-          className="min-h-[40px] px-4 rounded-xl bg-teal-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+          className="min-h-[40px] px-4 rounded-xl tally-btn-primary tally-press text-xs font-semibold inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           Add account
@@ -132,10 +133,10 @@ export function AccountsManager({
       </div>
 
       {/* Country selector for bank grouping */}
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="tally-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-slate-900 dark:text-white">Your country</div>
-          <div className="text-xs text-slate-500 dark:text-slate-400">
+          <div className="text-sm font-semibold text-[var(--color-text)]">Your country</div>
+          <div className="text-xs text-[var(--color-text-secondary)]">
             Shows your local banks &amp; mobile wallets first when adding an account.
           </div>
         </div>
@@ -143,11 +144,11 @@ export function AccountsManager({
           aria-label="Select country"
           value={data.settings.countryCode || 'PK'}
           onChange={(e) => onChangeCountry(e.target.value)}
-          className="min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm font-medium"
+          className="min-h-[42px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm font-medium"
         >
           {COUNTRIES.filter((c) => c.code !== 'GENERIC').map((c) => (
             <option key={c.code} value={c.code}>
-              {c.flag} {c.name}
+              {c.code} · {c.name}
             </option>
           ))}
         </select>
@@ -156,24 +157,24 @@ export function AccountsManager({
       {/* Search + archived toggle */}
       <div className="flex flex-wrap gap-2 items-center">
         <div className="relative flex-1 min-w-[180px]">
-          <Search className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <Search className="w-4 h-4 text-[var(--color-text-secondary)] absolute start-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search accounts or banks..."
             aria-label="Search accounts"
-            className="w-full min-h-[42px] ps-9 pe-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs sm:text-sm"
+            className="w-full min-h-[42px] ps-9 pe-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-xs sm:text-sm"
           />
         </div>
         {archivedCount > 0 && (
           <button
             type="button"
             onClick={() => setShowArchived((v) => !v)}
-            className={`min-h-[42px] px-3.5 rounded-xl border text-xs font-medium ${
+            className={`min-h-[42px] px-3.5 rounded-xl border text-xs font-medium transition-colors ${
               showArchived
-                ? 'border-teal-700 bg-teal-50 text-teal-800 dark:border-teal-500 dark:bg-teal-500/15 dark:text-teal-300'
-                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-slate-600 dark:text-slate-300'
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]'
+                : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
             }`}
           >
             {showArchived ? 'Hide archived' : `Show archived (${archivedCount})`}
@@ -184,25 +185,28 @@ export function AccountsManager({
       {/* Accounts list */}
       <div className="space-y-2.5">
         {ordered.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-10 text-center text-xs text-slate-500">
-            No matching accounts found.
+          <div className="tally-card p-10 text-center space-y-2">
+            <EmptyStateIllustration kind="accounts" className="w-24 h-20" />
+            <p className="text-xs text-[var(--color-text-secondary)]">
+              No matching accounts found.
+            </p>
           </div>
         ) : (
           ordered.map((acc, idx) => (
             <div
               key={acc.id}
-              className={`rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3 ${
+              className={`tally-card p-4 flex flex-wrap items-center justify-between gap-3 ${
                 acc.archived ? 'opacity-65' : ''
               }`}
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <BankBadge bankId={acc.bankId} name={acc.name} color={acc.color} icon={acc.icon} />
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                  <div className="text-sm font-semibold text-[var(--color-text)] truncate">
                     {acc.name}
                     {acc.archived ? ' (Archived)' : ''}
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 capitalize truncate">
+                  <div className="text-xs text-[var(--color-text-secondary)] capitalize truncate">
                     {acc.bankLabel && acc.bankLabel !== acc.name ? `${acc.bankLabel} · ` : ''}
                     {acc.type} · {acc.currency}
                   </div>
@@ -216,7 +220,7 @@ export function AccountsManager({
                   displayCurrency={displayCur}
                   usdRates={usdRates}
                   manualOverrides={overrides}
-                  className="text-sm font-bold text-slate-900 dark:text-white"
+                  className="text-sm font-bold text-[var(--color-text)]"
                 />
                 <div className="flex items-center gap-0.5">
                   <button
@@ -224,7 +228,7 @@ export function AccountsManager({
                     disabled={idx === 0}
                     onClick={() => onMoveAccount(acc.id, -1)}
                     aria-label={`Move ${acc.name} up`}
-                    className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25"
+                    className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] disabled:opacity-25"
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
                   </button>
@@ -233,7 +237,7 @@ export function AccountsManager({
                     disabled={idx === ordered.length - 1}
                     onClick={() => onMoveAccount(acc.id, 1)}
                     aria-label={`Move ${acc.name} down`}
-                    className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25"
+                    className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] disabled:opacity-25"
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
                   </button>
@@ -241,7 +245,7 @@ export function AccountsManager({
                     type="button"
                     onClick={() => onToggleArchiveAccount(acc.id)}
                     aria-label={acc.archived ? `Restore ${acc.name}` : `Archive ${acc.name}`}
-                    className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
                   >
                     {acc.archived ? <ArchiveRestore className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
                   </button>
@@ -251,7 +255,7 @@ export function AccountsManager({
                       setUseBankPicker(!acc.id);
                       setEditing(acc);
                     }}
-                    className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline min-h-[32px] px-1.5"
+                    className="text-xs font-semibold tally-text-primary hover:underline min-h-[32px] px-1.5"
                   >
                     Edit
                   </button>
@@ -272,17 +276,17 @@ export function AccountsManager({
         >
           <form
             onSubmit={submit}
-            className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200 dark:border-slate-800 p-5 space-y-3.5 shadow-xl"
+            className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-3.5 shadow-[var(--shadow-elevated)]"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-base font-semibold text-[var(--color-text)]">
                 {editing.id ? 'Edit account' : 'New account'}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditing(null)}
                 aria-label="Close"
-                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-500"
+                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -322,7 +326,7 @@ export function AccountsManager({
                   <button
                     type="button"
                     onClick={() => setUseBankPicker(true)}
-                    className="text-[11px] font-medium text-teal-700 dark:text-teal-400 hover:underline"
+                    className="text-[11px] font-semibold tally-text-primary hover:underline"
                   >
                     Pick bank
                   </button>
@@ -335,13 +339,13 @@ export function AccountsManager({
                 value={editing.name ?? ''}
                 onChange={(e) => setEditing((a) => ({ ...a, name: e.target.value }))}
                 placeholder="e.g. HBL Salary, Cash Wallet, SadaPay"
-                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm"
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="acc-type" className="block text-xs font-medium text-slate-500 mb-1">
+                <label htmlFor="acc-type" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
                   Type
                 </label>
                 <select
@@ -360,7 +364,7 @@ export function AccountsManager({
                     };
                     setEditing((a) => ({ ...a, type: accType, icon: iconByType[accType] }));
                   }}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm"
                 >
                   <option value="bank">Bank</option>
                   <option value="cash">Cash</option>
@@ -372,19 +376,19 @@ export function AccountsManager({
                 </select>
               </div>
               <div>
-                <label htmlFor="acc-cur" className="block text-xs font-medium text-slate-500 mb-1">
+                <label htmlFor="acc-cur" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
                   Currency
                 </label>
                 <select
                   id="acc-cur"
                   value={editing.currency ?? displayCur}
                   onChange={(e) => setEditing((a) => ({ ...a, currency: e.target.value }))}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm"
                 >
                   {Array.from(new Set([...enabledCurrencies, editing.currency ?? displayCur, ...CURRENCIES.slice(0, 20).map((c) => c.code)])).map(
                     (code) => (
                       <option key={code} value={code}>
-                        {getCurrencyMeta(code).flag} {code}
+                        {code}
                       </option>
                     )
                   )}
@@ -393,7 +397,7 @@ export function AccountsManager({
             </div>
 
             <div>
-              <label htmlFor="acc-init" className="block text-xs font-medium text-slate-500 mb-1">
+              <label htmlFor="acc-init" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
                 Starting balance
               </label>
               <input
@@ -404,7 +408,7 @@ export function AccountsManager({
                 onChange={(e) =>
                   setEditing((a) => ({ ...a, initialBalance: Number(e.target.value) }))
                 }
-                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm font-mono tabular-nums"
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm font-mono tabular-nums"
               />
             </div>
 
@@ -417,7 +421,7 @@ export function AccountsManager({
                   aria-label={`Color ${col}`}
                   className={`w-7 h-7 rounded-full border-2 ${
                     editing.color === col
-                      ? 'border-slate-900 dark:border-white scale-110'
+                      ? 'border-[var(--color-text)] scale-110'
                       : 'border-transparent'
                   }`}
                   style={{ backgroundColor: col }}
@@ -434,14 +438,14 @@ export function AccountsManager({
                     setEditing(null);
                   }}
                   aria-label="Delete account"
-                  className="min-h-[44px] px-3 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                  className="min-h-[44px] px-3 rounded-xl text-[var(--color-expense-text)] hover:bg-[var(--color-expense-soft)]"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}
               <button
                 type="submit"
-                className="flex-1 min-h-[44px] rounded-xl bg-teal-700 text-white text-sm font-semibold"
+                className="flex-1 min-h-[44px] rounded-xl tally-btn-primary tally-press text-sm font-semibold"
               >
                 Save account
               </button>
@@ -502,22 +506,22 @@ export function CurrenciesManager({
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+        <h2 className="text-lg font-bold text-[var(--color-text)]">
           Currencies &amp; Exchange Rates
         </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Enable multiple world currencies ({CURRENCIES.length} available). Live rates cache locally for offline use.
         </p>
       </div>
 
       {/* Live rate status & refresh */}
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4 space-y-3">
+      <div className="tally-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-sm font-semibold text-slate-900 dark:text-white">
+            <div className="text-sm font-semibold text-[var(--color-text)]">
               Exchange rate cache
             </div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="text-xs text-[var(--color-text-secondary)]">
               {settings.ratesUpdatedAt
                 ? `Last updated: ${new Date(settings.ratesUpdatedAt).toLocaleString()} (${settings.ratesSource ?? 'cache'})`
                 : 'Using bundled offline default rates'}
@@ -527,7 +531,7 @@ export function CurrenciesManager({
             type="button"
             disabled={refreshing}
             onClick={handleRefresh}
-            className="min-h-[40px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-4 rounded-xl tally-btn-primary tally-press disabled:opacity-60 text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             {refreshing ? 'Updating...' : 'Refresh live rates'}
@@ -535,27 +539,27 @@ export function CurrenciesManager({
         </div>
 
         {stale && (
-          <div className="flex items-center gap-2 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 rounded-xl border border-amber-200/70 dark:border-amber-500/20">
+          <div className="flex items-center gap-2 text-xs text-[var(--color-warning-text)] bg-[var(--color-warning-soft)] px-3 py-2 rounded-xl border border-amber-200/70 dark:border-amber-500/20">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>Rates are older than 7 days. Refresh when online for current conversions.</span>
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--color-border)]/70">
+          <span className="text-xs font-medium text-[var(--color-text)]">
             Active display currency
           </span>
           <select
             aria-label="Active display currency"
             value={displayCur}
             onChange={(e) => onChangeDisplayCurrency(e.target.value)}
-            className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-semibold"
+            className="min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs font-semibold"
           >
             {enabled.map((code) => {
               const m = getCurrencyMeta(code);
               return (
                 <option key={code} value={code}>
-                  {m.flag} {code} — {m.name}
+                  {code} — {m.name}
                 </option>
               );
             })}
@@ -564,12 +568,12 @@ export function CurrenciesManager({
       </div>
 
       {/* Manual Override Editor */}
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4 space-y-3">
+      <div className="tally-card p-4 space-y-3">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <h3 className="text-sm font-semibold text-[var(--color-text)]">
             Manual rate overrides
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[var(--color-text-secondary)]">
             Override any currency pair when your bank uses a custom conversion rate.
           </p>
         </div>
@@ -581,14 +585,14 @@ export function CurrenciesManager({
             onSetManualOverride(ovFrom, ovTo, val);
             setOvRate('');
           }}
-          className="flex flex-wrap items-center gap-2 text-xs"
+          className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-text)]"
         >
           <span>1</span>
           <select
             aria-label="From currency"
             value={ovFrom}
             onChange={(e) => setOvFrom(e.target.value)}
-            className="min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] font-semibold"
+            className="min-h-[38px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] font-semibold"
           >
             {enabled.map((c) => (
               <option key={c} value={c}>{c}</option>
@@ -603,13 +607,13 @@ export function CurrenciesManager({
             value={ovRate}
             onChange={(e) => setOvRate(e.target.value)}
             placeholder="e.g. 278.5"
-            className="w-28 min-h-[38px] px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] font-mono tabular-nums"
+            className="w-28 min-h-[38px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] font-mono tabular-nums"
           />
           <select
             aria-label="To currency"
             value={ovTo}
             onChange={(e) => setOvTo(e.target.value)}
-            className="min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] font-semibold"
+            className="min-h-[38px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] font-semibold"
           >
             {enabled.map((c) => (
               <option key={c} value={c}>{c}</option>
@@ -617,25 +621,25 @@ export function CurrenciesManager({
           </select>
           <button
             type="submit"
-            className="min-h-[38px] px-3.5 rounded-lg bg-teal-700 text-white font-semibold"
+            className="min-h-[38px] px-3.5 rounded-xl tally-btn-primary tally-press font-semibold"
           >
             Save override
           </button>
         </form>
 
         {overrideEntries.length > 0 && (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 pt-2">
+          <div className="divide-y divide-[var(--color-border)]/70 pt-2">
             {overrideEntries.map(([pair, val]) => {
               const [from, to] = pair.split('_');
               return (
                 <div key={pair} className="py-2 flex items-center justify-between text-xs">
-                  <span className="font-mono font-medium text-slate-800 dark:text-slate-200">
+                  <span className="font-mono font-medium text-[var(--color-text)]">
                     1 {from} = {val} {to}
                   </span>
                   <button
                     type="button"
                     onClick={() => onRemoveManualOverride(pair)}
-                    className="text-rose-600 hover:underline min-h-[28px]"
+                    className="text-[var(--color-expense-text)] hover:underline min-h-[28px]"
                   >
                     Remove
                   </button>
@@ -647,20 +651,20 @@ export function CurrenciesManager({
       </div>
 
       {/* Enabled currencies picker (156 currencies) */}
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4 space-y-3">
+      <div className="tally-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <h3 className="text-sm font-semibold text-[var(--color-text)]">
             Enabled currencies ({enabled.length})
           </h3>
           <div className="relative flex-1 min-w-[180px] max-w-xs">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[var(--color-text-secondary)] absolute start-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search 156 currencies..."
               aria-label="Search currencies"
-              className="w-full min-h-[38px] ps-8 pe-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+              className="w-full min-h-[38px] ps-8 pe-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
             />
           </div>
         </div>
@@ -675,22 +679,22 @@ export function CurrenciesManager({
                 onClick={() => onToggleCurrency(c.code)}
                 className={`min-h-[46px] px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-start transition-colors ${
                   isOn
-                    ? 'border-teal-700 bg-teal-50/70 dark:border-teal-500 dark:bg-teal-500/15'
-                    : 'border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50'
+                    : 'border-[var(--color-border)] hover:bg-black/[0.025] dark:hover:bg-white/[0.03]'
                 }`}
               >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-base shrink-0">{c.flag}</span>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <FlagBadge code={c.code} size="md" />
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">
-                      {c.code} <span className="font-normal text-slate-500">({c.symbol})</span>
+                    <div className="text-xs font-bold text-[var(--color-text)]">
+                      {c.code} <span className="font-normal text-[var(--color-text-secondary)]">({c.symbol})</span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    <div className="text-[11px] text-[var(--color-text-secondary)] truncate">
                       {c.name}
                     </div>
                   </div>
                 </div>
-                {isOn && <Check className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />}
+                {isOn && <Check className="w-4 h-4 tally-text-primary shrink-0" />}
               </button>
             );
           })}
@@ -745,8 +749,8 @@ export function CategoriesManager({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Categories &amp; Subcategories</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h2 className="text-lg font-bold text-[var(--color-text)]">Categories &amp; Subcategories</h2>
+          <p className="text-xs text-[var(--color-text-secondary)]">
             Add, edit, reorder, recolor, pick icons, or permanently delete categories.
           </p>
         </div>
@@ -761,7 +765,7 @@ export function CategoriesManager({
               subText: '',
             })
           }
-          className="min-h-[40px] px-4 rounded-xl bg-teal-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+          className="min-h-[40px] px-4 rounded-xl tally-btn-primary tally-press text-xs font-semibold inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           New category
@@ -769,14 +773,14 @@ export function CategoriesManager({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800">
+        <div className="inline-flex p-1 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]/70">
           {(['expense', 'income'] as const).map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setKindTab(k)}
               className={`min-h-[36px] px-4 rounded-lg text-xs font-semibold capitalize ${
-                kindTab === k ? 'bg-white dark:bg-[#161B22] text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'
+                kindTab === k ? 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] shadow-sm' : 'text-[var(--color-text-secondary)]'
               }`}
             >
               {k}
@@ -784,29 +788,29 @@ export function CategoriesManager({
           ))}
         </div>
         <div className="relative flex-1 min-w-[160px]">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[var(--color-text-secondary)] absolute start-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search categories..."
             aria-label="Search categories"
-            className="w-full min-h-[40px] ps-8 pe-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs"
+            className="w-full min-h-[40px] ps-8 pe-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-xs"
           />
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden">
+      <div className="tally-card divide-y divide-[var(--color-border)]/70 overflow-hidden">
         {list.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-500">No matching categories.</div>
+          <div className="p-8 text-center text-xs text-[var(--color-text-secondary)]">No matching categories.</div>
         ) : (
           list.map((cat, idx) => (
             <div key={cat.id} className="px-4 py-3 flex items-center gap-3">
               <CategoryIcon icon={cat.icon} color={cat.color} size="sm" />
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-slate-900 dark:text-white truncate">{cat.name}</div>
+                <div className="text-sm font-medium text-[var(--color-text)] truncate">{cat.name}</div>
                 {cat.subcategories.length > 0 && (
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  <div className="text-[11px] text-[var(--color-text-secondary)] truncate">
                     {cat.subcategories.join(' · ')}
                   </div>
                 )}
@@ -817,7 +821,7 @@ export function CategoriesManager({
                   disabled={idx === 0}
                   onClick={() => onMoveCategory(cat.id, -1)}
                   aria-label={`Move ${cat.name} up`}
-                  className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25"
+                  className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] disabled:opacity-25"
                 >
                   <ArrowUp className="w-4 h-4" />
                 </button>
@@ -826,14 +830,14 @@ export function CategoriesManager({
                   disabled={idx === list.length - 1}
                   onClick={() => onMoveCategory(cat.id, 1)}
                   aria-label={`Move ${cat.name} down`}
-                  className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25"
+                  className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] disabled:opacity-25"
                 >
                   <ArrowDown className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditing({ ...cat, subText: cat.subcategories.join(', ') })}
-                  className="min-h-[34px] px-2 text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline"
+                  className="min-h-[34px] px-2 text-xs font-semibold tally-text-primary hover:underline"
                 >
                   Edit
                 </button>
@@ -841,7 +845,7 @@ export function CategoriesManager({
                   type="button"
                   onClick={() => onDeleteCategory(cat.id)}
                   aria-label={`Delete ${cat.name}`}
-                  className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                  className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-lg text-[var(--color-expense-text)] hover:bg-[var(--color-expense-soft)]"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -853,28 +857,28 @@ export function CategoriesManager({
 
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="Edit category">
-          <form onSubmit={submit} className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-xl">
+          <form onSubmit={submit} className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-4 shadow-[var(--shadow-elevated)]">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-base font-semibold text-[var(--color-text)]">
                 {editing.id ? 'Edit category' : 'New category'}
               </h3>
-              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-500">
+              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div>
-              <label htmlFor="cat-name" className="block text-xs font-medium text-slate-500 mb-1">Name</label>
+              <label htmlFor="cat-name" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">Name</label>
               <input
                 id="cat-name"
                 type="text"
                 required
                 value={editing.name ?? ''}
                 onChange={(e) => setEditing((c) => ({ ...c, name: e.target.value }))}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm"
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm"
               />
             </div>
             <div>
-              <label htmlFor="cat-subs" className="block text-xs font-medium text-slate-500 mb-1">
+              <label htmlFor="cat-subs" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
                 Subcategories (comma separated)
               </label>
               <input
@@ -883,11 +887,11 @@ export function CategoriesManager({
                 value={editing.subText ?? ''}
                 onChange={(e) => setEditing((c) => ({ ...c, subText: e.target.value }))}
                 placeholder="e.g. Dining Out, Coffee, Delivery"
-                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm"
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm"
               />
             </div>
             <div>
-              <span className="block text-xs font-medium text-slate-500 mb-1.5">Color</span>
+              <span className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">Color</span>
               <div className="flex flex-wrap gap-2">
                 {CATEGORY_COLORS.map((col) => (
                   <button
@@ -895,15 +899,15 @@ export function CategoriesManager({
                     type="button"
                     onClick={() => setEditing((c) => ({ ...c, color: col }))}
                     aria-label={`Color ${col}`}
-                    className={`w-7 h-7 rounded-full border-2 ${editing.color === col ? 'border-slate-900 dark:border-white scale-110' : 'border-transparent'}`}
+                    className={`w-7 h-7 rounded-full border-2 ${editing.color === col ? 'border-[var(--color-text)] scale-110' : 'border-transparent'}`}
                     style={{ backgroundColor: col }}
                   />
                 ))}
               </div>
             </div>
             <div>
-              <span className="block text-xs font-medium text-slate-500 mb-1.5">Icon ({ICON_NAMES.length} options)</span>
-              <div className="grid grid-cols-8 gap-1.5 max-h-[160px] overflow-y-auto p-1 border border-slate-200 dark:border-slate-700 rounded-xl">
+              <span className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">Icon ({ICON_NAMES.length} options)</span>
+              <div className="grid grid-cols-8 gap-1.5 max-h-[160px] overflow-y-auto p-1 border border-[var(--color-border)] rounded-xl">
                 {ICON_NAMES.map((name) => (
                   <button
                     key={name}
@@ -911,7 +915,7 @@ export function CategoriesManager({
                     onClick={() => setEditing((c) => ({ ...c, icon: name }))}
                     aria-label={`Icon ${name}`}
                     className={`p-1 rounded-lg flex items-center justify-center ${
-                      editing.icon === name ? 'bg-teal-100 dark:bg-teal-500/25 ring-1 ring-teal-700' : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+                      editing.icon === name ? 'bg-[var(--color-primary-soft)] ring-1 ring-[var(--color-primary)]' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     <CategoryIcon icon={name} color={editing.color ?? '#0F766E'} size="sm" />
@@ -919,7 +923,7 @@ export function CategoriesManager({
                 ))}
               </div>
             </div>
-            <button type="submit" className="w-full min-h-[44px] rounded-xl bg-teal-700 text-white text-sm font-semibold">
+            <button type="submit" className="w-full min-h-[44px] rounded-xl tally-btn-primary tally-press text-sm font-semibold">
               Save category
             </button>
           </form>
@@ -991,10 +995,10 @@ export function RecurringManager({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Recurring &amp; Subscriptions</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h2 className="text-lg font-bold text-[var(--color-text)]">Recurring &amp; Subscriptions</h2>
+          <p className="text-xs text-[var(--color-text-secondary)]">
             Monthly subscription estimate:{' '}
-            <strong className="font-mono text-slate-900 dark:text-white">
+            <strong className="font-mono text-[var(--color-text)]">
               {formatMoney(monthlySubTotal, cur)}
             </strong>{' '}
             across {subs.length} active plans
@@ -1018,7 +1022,7 @@ export function RecurringManager({
               categoryId: data.categories.find((c) => c.kind === 'expense')?.id,
             })
           }
-          className="min-h-[40px] px-4 rounded-xl bg-teal-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+          className="min-h-[40px] px-4 rounded-xl tally-btn-primary tally-press text-xs font-semibold inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           Add recurring
@@ -1026,12 +1030,12 @@ export function RecurringManager({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800">
+        <div className="inline-flex p-1 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]/70">
           <button
             type="button"
             onClick={() => setFilterSubs('all')}
             className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold ${
-              filterSubs === 'all' ? 'bg-white dark:bg-[#161B22] text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'
+              filterSubs === 'all' ? 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] shadow-sm' : 'text-[var(--color-text-secondary)]'
             }`}
           >
             All ({data.recurring.length})
@@ -1040,34 +1044,36 @@ export function RecurringManager({
             type="button"
             onClick={() => setFilterSubs('subscriptions')}
             className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold ${
-              filterSubs === 'subscriptions' ? 'bg-white dark:bg-[#161B22] text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'
+              filterSubs === 'subscriptions' ? 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] shadow-sm' : 'text-[var(--color-text-secondary)]'
             }`}
           >
             Subscriptions ({subs.length})
           </button>
         </div>
         <div className="relative flex-1 min-w-[150px]">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[var(--color-text-secondary)] absolute start-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search bills or subscriptions..."
             aria-label="Search recurring"
-            className="w-full min-h-[40px] ps-8 pe-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs"
+            className="w-full min-h-[40px] ps-8 pe-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-xs"
           />
         </div>
         <div className="grid grid-cols-2 gap-1.5 w-full sm:w-auto">
-          <input type="date" aria-label="Due from" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="min-h-[40px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs font-mono" />
-          <input type="date" aria-label="Due to" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="min-h-[40px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs font-mono" />
+          <input type="date" aria-label="Due from" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="min-h-[40px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-xs font-mono" />
+          <input type="date" aria-label="Due to" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="min-h-[40px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-xs font-mono" />
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden">
+      <div className="tally-card divide-y divide-[var(--color-border)]/70 overflow-hidden">
         {shown.length === 0 ? (
-          <div className="p-10 text-center text-xs text-slate-500">
-            <Repeat className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
-            No matching recurring entries. Add salary, rent, or streaming subscriptions.
+          <div className="p-10 text-center space-y-2">
+            <EmptyStateIllustration kind="recurring" className="w-24 h-20" />
+            <p className="text-xs text-[var(--color-text-secondary)]">
+              No matching recurring entries. Add salary, rent, or streaming subscriptions.
+            </p>
           </div>
         ) : (
           shown.map((r) => {
@@ -1076,10 +1082,10 @@ export function RecurringManager({
             return (
               <div key={r.id} className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <CategoryIcon icon={cat?.icon ?? 'repeat'} color={cat?.color ?? '#475569'} size="sm" />
+                  <CategoryIcon icon={cat?.icon ?? 'repeat'} color={cat?.color ?? '#64748B'} size="sm" />
                   <div className="min-w-0">
-                    <div className="text-sm font-medium text-slate-900 dark:text-white truncate">{r.title}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="text-sm font-medium text-[var(--color-text)] truncate">{r.title}</div>
+                    <div className="text-[11px] text-[var(--color-text-secondary)]">
                       Next due {r.nextDueDate} · {r.frequency}
                       {r.autoPost ? ' · Auto-post' : ' · Reminder'}
                       {r.isSubscription ? ' · Subscription' : ''}
@@ -1095,20 +1101,20 @@ export function RecurringManager({
                     manualOverrides={overrides}
                     prefix={r.type === 'income' ? '+' : '−'}
                     className={`text-sm font-bold ${
-                      r.type === 'income' ? 'text-teal-700 dark:text-teal-400' : 'text-slate-900 dark:text-white'
+                      r.type === 'income' ? 'tally-text-income' : 'text-[var(--color-text)]'
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => onPostNow(r)}
-                    className="min-h-[34px] px-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-teal-50 hover:text-teal-800"
+                    className="min-h-[34px] px-2.5 rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)] text-[11px] font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)]/40"
                   >
                     Post now
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditing(r)}
-                    className="min-h-[34px] px-2 text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline"
+                    className="min-h-[34px] px-2 text-xs font-semibold tally-text-primary hover:underline"
                   >
                     Edit
                   </button>
@@ -1121,12 +1127,12 @@ export function RecurringManager({
 
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="Edit recurring transaction">
-          <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200 dark:border-slate-800 p-5 space-y-3 shadow-xl">
+          <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-3 shadow-[var(--shadow-elevated)]">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-base font-semibold text-[var(--color-text)]">
                 {editing.id ? 'Edit recurring' : 'New recurring entry'}
               </h3>
-              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-500">
+              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1136,13 +1142,13 @@ export function RecurringManager({
               placeholder="Title (e.g. Rent, Netflix, Salary)"
               value={editing.title ?? ''}
               onChange={(e) => setEditing((r) => ({ ...r, title: e.target.value }))}
-              className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm"
             />
             <div className="grid grid-cols-3 gap-2">
               <select
                 value={editing.type ?? 'expense'}
                 onChange={(e) => setEditing((r) => ({ ...r, type: e.target.value as 'expense' | 'income' }))}
-                className="min-h-[42px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                className="min-h-[42px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
               >
                 <option value="expense">Expense</option>
                 <option value="income">Income</option>
@@ -1155,12 +1161,12 @@ export function RecurringManager({
                 placeholder="Amount"
                 value={editing.amount || ''}
                 onChange={(e) => setEditing((r) => ({ ...r, amount: Number(e.target.value) }))}
-                className="min-h-[42px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm font-mono tabular-nums"
+                className="min-h-[42px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm font-mono tabular-nums"
               />
               <select
                 value={editing.currency ?? cur}
                 onChange={(e) => setEditing((r) => ({ ...r, currency: e.target.value }))}
-                className="min-h-[42px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-semibold"
+                className="min-h-[42px] px-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs font-semibold"
               >
                 {enabledCurrencies.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -1171,7 +1177,7 @@ export function RecurringManager({
               <select
                 value={editing.frequency ?? 'monthly'}
                 onChange={(e) => setEditing((r) => ({ ...r, frequency: e.target.value as RecurringFrequency }))}
-                className="min-h-[42px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                className="min-h-[42px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
               >
                 <option value="weekly">Weekly</option>
                 <option value="biweekly">Biweekly</option>
@@ -1182,14 +1188,14 @@ export function RecurringManager({
                 type="date"
                 value={editing.nextDueDate ?? todayISO()}
                 onChange={(e) => setEditing((r) => ({ ...r, nextDueDate: e.target.value }))}
-                className="min-h-[42px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs font-mono"
+                className="min-h-[42px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs font-mono"
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={editing.categoryId ?? ''}
                 onChange={(e) => setEditing((r) => ({ ...r, categoryId: e.target.value }))}
-                className="min-h-[42px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                className="min-h-[42px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
               >
                 {data.categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
@@ -1198,28 +1204,28 @@ export function RecurringManager({
               <select
                 value={editing.accountId ?? ''}
                 onChange={(e) => setEditing((r) => ({ ...r, accountId: e.target.value }))}
-                className="min-h-[42px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+                className="min-h-[42px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
               >
                 {data.accounts.filter((a) => !a.archived).map((a) => (
                   <option key={a.id} value={a.id}>{a.name}</option>
                 ))}
               </select>
             </div>
-            <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <label className="flex items-center gap-2 text-xs text-[var(--color-text)]">
               <input
                 type="checkbox"
                 checked={Boolean(editing.autoPost)}
                 onChange={(e) => setEditing((r) => ({ ...r, autoPost: e.target.checked }))}
-                className="accent-teal-700 w-4 h-4"
+                className="accent-[var(--color-primary)] w-4 h-4"
               />
               Auto-post automatically on due date
             </label>
-            <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <label className="flex items-center gap-2 text-xs text-[var(--color-text)]">
               <input
                 type="checkbox"
                 checked={Boolean(editing.isSubscription)}
                 onChange={(e) => setEditing((r) => ({ ...r, isSubscription: e.target.checked }))}
-                className="accent-teal-700 w-4 h-4"
+                className="accent-[var(--color-primary)] w-4 h-4"
               />
               Track in Subscriptions view
             </label>
@@ -1232,12 +1238,12 @@ export function RecurringManager({
                     setEditing(null);
                   }}
                   aria-label="Delete recurring entry"
-                  className="min-h-[42px] px-3 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                  className="min-h-[42px] px-3 rounded-xl text-[var(--color-expense-text)] hover:bg-[var(--color-expense-soft)]"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}
-              <button type="submit" className="flex-1 min-h-[42px] rounded-xl bg-teal-700 text-white text-sm font-semibold">
+              <button type="submit" className="flex-1 min-h-[42px] rounded-xl tally-btn-primary tally-press text-sm font-semibold">
                 Save
               </button>
             </div>
@@ -1289,20 +1295,20 @@ export function SmartRulesManager({
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Smart entry rules</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <h2 className="text-lg font-bold text-[var(--color-text)]">Smart entry rules</h2>
+        <p className="text-xs text-[var(--color-text-secondary)]">
           When you type a note or merchant, Tally suggests a category transparently using rules learned from your own choices.
         </p>
       </div>
 
-      <form onSubmit={add} className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col sm:flex-row gap-2">
+      <form onSubmit={add} className="tally-card p-4 flex flex-col sm:flex-row gap-2">
         <input
           type="text"
           required
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           placeholder="Keyword (e.g. trader, careem)"
-          className="flex-1 min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-sm"
+          className="flex-1 min-h-[42px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm"
         />
         <select
           value={type}
@@ -1312,7 +1318,7 @@ export function SmartRulesManager({
             const first = data.categories.find((c) => c.kind === kind);
             if (first) setCategoryId(first.id);
           }}
-          className="min-h-[42px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+          className="min-h-[42px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
         >
           <option value="expense">Expense</option>
           <option value="income">Income</option>
@@ -1320,41 +1326,41 @@ export function SmartRulesManager({
         <select
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="min-h-[42px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-xs"
+          className="min-h-[42px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
         >
           {data.categories.filter((c) => c.kind === type).map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>
-        <button type="submit" className="min-h-[42px] px-4 rounded-xl bg-teal-700 text-white text-xs font-semibold">
+        <button type="submit" className="min-h-[42px] px-4 rounded-xl tally-btn-primary tally-press text-xs font-semibold">
           Add rule
         </button>
       </form>
 
       <div className="relative">
-        <Search className="w-3.5 h-3.5 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
+        <Search className="w-3.5 h-3.5 text-[var(--color-text-secondary)] absolute start-3 top-1/2 -translate-y-1/2" />
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search smart rules..."
           aria-label="Search smart rules"
-          className="w-full min-h-[40px] ps-8 pe-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] text-xs"
+          className="w-full min-h-[40px] ps-8 pe-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-xs"
         />
       </div>
 
-      <div className="rounded-2xl bg-white dark:bg-[#161B22] border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[420px] overflow-y-auto">
+      <div className="tally-card divide-y divide-[var(--color-border)]/70 max-h-[420px] overflow-y-auto">
         {filtered.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-500">
-            <Sparkles className="w-7 h-7 mx-auto text-slate-300 mb-2" />
+          <div className="p-8 text-center text-xs text-[var(--color-text-secondary)]">
+            <Sparkles className="w-7 h-7 mx-auto text-[var(--color-text-secondary)] opacity-60 mb-2" />
             No matching rules. Tally learns automatically as you log notes.
           </div>
         ) : (
           filtered.map((rule) => (
             <div key={rule.id} className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
               <div className="min-w-0">
-                <span className="font-mono font-semibold text-slate-900 dark:text-white">“{rule.keyword}”</span>
-                <span className="text-slate-500 dark:text-slate-400">
+                <span className="font-mono font-semibold text-[var(--color-text)]">“{rule.keyword}”</span>
+                <span className="text-[var(--color-text-secondary)]">
                   {' '}→ {catMap.get(rule.categoryId)?.name ?? 'Removed category'} · {rule.type} · {rule.source}
                 </span>
               </div>
@@ -1362,7 +1368,7 @@ export function SmartRulesManager({
                 type="button"
                 onClick={() => onDeleteRule(rule.id)}
                 aria-label={`Delete rule ${rule.keyword}`}
-                className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-lg text-[var(--color-expense-text)] hover:bg-[var(--color-expense-soft)]"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

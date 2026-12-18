@@ -1,7 +1,28 @@
 /**
+ * Resolves relative service worker URL and scope from a document base URI.
+ * Ensures subpath deployments (e.g. https://user.github.io/tally-expense-tracker/)
+ * register ./sw.js with scope ./ instead of hitting the site root.
+ */
+export function resolveSwPaths(baseUri: string): {
+  probeUrl: string;
+  registerUrl: string;
+  scope: string;
+} {
+  const cleanBase = baseUri.split('#')[0].split('?')[0];
+  const dirBase = cleanBase.endsWith('/')
+    ? cleanBase
+    : cleanBase.slice(0, cleanBase.lastIndexOf('/') + 1);
+  return {
+    probeUrl: new URL('sw.js', dirBase).toString(),
+    registerUrl: './sw.js',
+    scope: './',
+  };
+}
+
+/**
  * Safe Service Worker registration helper.
  * Prevents "Failed to register a ServiceWorker ... sw.js" errors when running
- * in Vite dev mode or behind proxies that return HTML fallbacks for /sw.js.
+ * in Vite dev mode or behind proxies that return HTML fallbacks for sw.js.
  */
 export async function registerTallySW(): Promise<void> {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
@@ -20,14 +41,14 @@ export async function registerTallySW(): Promise<void> {
   }
 
   try {
-    const swUrl = new URL('/sw.js', window.location.origin).toString();
-    const probe = await fetch(swUrl, { method: 'GET', cache: 'no-store' });
+    const { probeUrl, registerUrl, scope } = resolveSwPaths(document.baseURI || window.location.href);
+    const probe = await fetch(probeUrl, { method: 'GET', cache: 'no-store' });
     const contentType = probe.headers.get('content-type') ?? '';
     if (!probe.ok || !/(javascript|ecmascript)/i.test(contentType)) {
       return;
     }
 
-    const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    const registration = await navigator.serviceWorker.register(registerUrl, { scope });
     registration.addEventListener('updatefound', () => {
       const next = registration.installing;
       if (!next) return;

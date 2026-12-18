@@ -335,6 +335,48 @@ export function computeBudgetStatuses(
   });
 }
 
+export interface BudgetVisualState {
+  level: 'ok' | 'warning' | 'over';
+  label: 'On track' | 'Almost there' | 'Over';
+  barColor: string;
+  textColor: string;
+  softBg: string;
+}
+
+/**
+ * Maps a budget usage percentage to its visual progress color & accessible text label:
+ * - under 60%: green ("On track")
+ * - 60% to 90%: amber ("Almost there")
+ * - above 90%: red ("Over")
+ */
+export function getBudgetVisualState(percent: number): BudgetVisualState {
+  if (percent > 90) {
+    return {
+      level: 'over',
+      label: 'Over',
+      barColor: 'var(--color-danger)',
+      textColor: 'var(--color-danger-text)',
+      softBg: 'var(--color-danger-soft)',
+    };
+  }
+  if (percent >= 60) {
+    return {
+      level: 'warning',
+      label: 'Almost there',
+      barColor: 'var(--color-warning)',
+      textColor: 'var(--color-warning-text)',
+      softBg: 'var(--color-warning-soft)',
+    };
+  }
+  return {
+    level: 'ok',
+    label: 'On track',
+    barColor: 'var(--color-income)',
+    textColor: 'var(--color-income-text)',
+    softBg: 'var(--color-income-soft)',
+  };
+}
+
 export function computeLeftToSpend(
   monthKey: string,
   budgets: Budget[],
