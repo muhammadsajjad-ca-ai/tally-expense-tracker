@@ -1,0 +1,280 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-accent-50: var(--color-primary-soft);
+  --color-accent-100: var(--color-primary-soft);
+  --color-accent-500: var(--color-primary);
+  --color-accent-600: var(--color-primary);
+  --color-accent-700: var(--color-primary);
+  --color-accent-800: var(--color-primary-hover);
+}
+
+:root {
+  /* Light Mode — Calm, trustworthy fintech palette */
+  --color-primary: #0F766E;
+  --color-primary-hover: #115E59;
+  --color-primary-soft: #CCFBF1;
+  --color-primary-text: #115E59;
+  --color-on-primary: #FFFFFF;
+
+  --color-accent: #F59E0B;
+  --color-income: #16A34A;
+  --color-expense: #E11D48;
+  --color-transfer: #6366F1;
+
+  --color-bg: #F7F9FA;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #FFFFFF;
+  --color-border: #E5E7EB;
+
+  --color-text: #0F172A;
+  --color-text-secondary: #64748B;
+
+  --color-warning: #F59E0B;
+  --color-danger: #DC2626;
+  --color-info: #0EA5E9;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+  --shadow-elevated: 0 8px 28px rgba(15, 23, 42, 0.12);
+}
+
+html.dark {
+  /* Dark Mode — Calm midnight slate */
+  --color-primary: #2DD4BF;
+  --color-primary-hover: #14B8A6;
+  --color-primary-soft: #134E4A;
+  --color-primary-text: #5EEAD4;
+  --color-on-primary: #042F2E;
+
+  --color-accent: #FBBF24;
+  --color-income: #4ADE80;
+  --color-expense: #FB7185;
+  --color-transfer: #818CF8;
+
+  --color-bg: #0B1220;
+  --color-surface: #111A2C;
+  --color-surface-elevated: #172238;
+  --color-border: #243049;
+
+  --color-text: #F1F5F9;
+  --color-text-secondary: #94A3B8;
+
+  --color-warning: #FBBF24;
+  --color-danger: #F87171;
+  --color-info: #38BDF8;
+
+  --shadow-card: none;
+  --shadow-elevated: 0 10px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Accent color overrides (Light) */
+html[data-accent="blue"] {
+  --color-primary: #1D4ED8;
+  --color-primary-hover: #1E40AF;
+  --color-primary-soft: #DBEAFE;
+  --color-primary-text: #1E40AF;
+  --color-on-primary: #FFFFFF;
+}
+html[data-accent="purple"] {
+  --color-primary: #6D28D9;
+  --color-primary-hover: #5B21B6;
+  --color-primary-soft: #EDE9FE;
+  --color-primary-text: #5B21B6;
+  --color-on-primary: #FFFFFF;
+}
+html[data-accent="rose"] {
+  --color-primary: #BE123C;
+  --color-primary-hover: #9F1239;
+  --color-primary-soft: #FFE4E6;
+  --color-primary-text: #9F1239;
+  --color-on-primary: #FFFFFF;
+}
+html[data-accent="amber"] {
+  --color-primary: #B45309;
+  --color-primary-hover: #92400E;
+  --color-primary-soft: #FEF3C7;
+  --color-primary-text: #92400E;
+  --color-on-primary: #FFFFFF;
+}
+
+/* Accent color overrides (Dark) */
+html.dark[data-accent="blue"] {
+  --color-primary: #60A5FA;
+  --color-primary-hover: #3B82F6;
+  --color-primary-soft: #1E3A8A;
+  --color-primary-text: #93C5FD;
+  --color-on-primary: #0B1220;
+}
+html.dark[data-accent="purple"] {
+  --color-primary: #A78BFA;
+  --color-primary-hover: #8B5CF6;
+  --color-primary-soft: #3B0764;
+  --color-primary-text: #C4B5FD;
+  --color-on-primary: #0B1220;
+}
+html.dark[data-accent="rose"] {
+  --color-primary: #FB7185;
+  --color-primary-hover: #F43F5E;
+  --color-primary-soft: #4C0519;
+  --color-primary-text: #FDA4AF;
+  --color-on-primary: #0B1220;
+}
+html.dark[data-accent="amber"] {
+  --color-primary: #FBBF24;
+  --color-primary-hover: #F59E0B;
+  --color-primary-soft: #451A03;
+  --color-primary-text: #FCD34D;
+  --color-on-primary: #0B1220;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html[lang="ur"] {
+    font-family: "Noto Sans Arabic", var(--font-sans);
+  }
+
+  html[lang="ur"] h1,
+  html[lang="ur"] h2,
+  html[lang="ur"] h3,
+  html[lang="ur"] h4 {
+    font-family: "Noto Sans Arabic", var(--font-display);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--color-primary);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pb-safe {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+/* Reusable semantic theme utilities */
+.tally-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.tally-btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.tally-btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.tally-nav-active {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+}
+
+.tally-text-primary {
+  color: var(--color-primary-text);
+}
+
+.tally-text-income {
+  color: var(--color-income);
+}
+
+.tally-text-expense {
+  color: var(--color-expense);
+}
+
+.tally-text-transfer {
+  color: var(--color-transfer);
+}
+
+@keyframes slideUpSheet {
+  from {
+    transform: translateY(100%);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes toastIn {
+  from {
+    transform: translateY(14px) scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-sheet-up {
+  animation: slideUpSheet 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-fade-in {
+  animation: fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-toast-in {
+  animation: toastIn 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-fade-in,
+  .animate-toast-in {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}

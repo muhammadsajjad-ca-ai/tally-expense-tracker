@@ -1,0 +1,8 @@
+{
+  "name": "Tally",
+  "description": "Fast, offline-first personal income and expense tracker designed to log any transaction in under 5 seconds and 3 taps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
