@@ -1103,7 +1103,10 @@ export function MoreView({
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           {t(lang, 'offlineNote')}
         </p>
-        <DevelopedBy className="mt-1" />
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <DevelopedBy />
+          <a href="./privacy.html" target="_blank" rel="noopener" className="text-[11px] text-[var(--color-text-secondary)] underline underline-offset-2 hover:text-[var(--color-text)]" data-testid="privacy-link">Privacy Policy</a>
+        </div>
         <div className="mt-3 md:hidden">
           <PWAInstallButton />
         </div>

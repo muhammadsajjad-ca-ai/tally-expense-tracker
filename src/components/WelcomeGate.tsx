@@ -100,7 +100,10 @@ export function WelcomeGate({ onEnter, onGoogle, googleBusy, googleMessage }: We
           </ul>
         </div>
 
-        <DevelopedBy className="mt-8" />
+        <div className="mt-8 flex flex-col items-center gap-1.5">
+          <DevelopedBy />
+          <a href="./privacy.html" target="_blank" rel="noopener" className="text-[11px] text-[var(--color-text-secondary)] underline underline-offset-2 hover:text-[var(--color-text)]" data-testid="privacy-link">Privacy Policy</a>
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy | Tally — Expense Tracker</title>
+<meta name="description" content="Privacy policy for Tally — Expense Tracker, developed by Grashie Technologix.">
+<link rel="icon" type="image/svg+xml" href="./icon-v2.svg">
+<style>
+  :root { --ink: #0f172a; --muted: #475569; --rule: #e2e8f0; --bg: #f6f7fb; --card: #fff; --pri: #4f46e5; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #f1f5f9; --muted: #a3aec2; --rule: #273248; --bg: #0b1020; --card: #121a2e; --pri: #a5b4fc; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: linear-gradient(135deg, #1e1b4b, #3730a3 40%, #6d28d9 80%, #a21caf); color: #fff; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 18px; }
+  header .wrap { display: flex; align-items: center; gap: 14px; padding-block: 28px; }
+  header img { width: 52px; height: 52px; border-radius: 14px; }
+  header h1 { margin: 0; font-size: 26px; line-height: 1.2; }
+  header p { margin: 2px 0 0; opacity: .85; font-size: 14px; }
+  main .wrap { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 26px 22px; margin: 22px auto; }
+  h2 { font-size: 19px; margin: 28px 0 8px; }
+  h2:first-of-type { margin-top: 6px; }
+  p, li { color: var(--muted); }
+  strong { color: var(--ink); }
+  a { color: var(--pri); }
+  ul { padding-left: 20px; }
+  .box { background: color-mix(in srgb, var(--pri) 10%, transparent); border-radius: 10px; padding: 12px 14px; }
+  footer { text-align: center; font-size: 13px; color: var(--muted); padding: 6px 18px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <img src="./icon-v2.svg" alt="">
+    <div>
+      <h1>Privacy Policy</h1>
+      <p>Tally — Expense Tracker · Developed by Grashie Technologix · Effective 19 December 2026</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <p class="box"><strong>In short:</strong> Tally keeps your financial records on your own device. We (Grashie Technologix) do not run servers that store your data, we do not sell or share it, and we show no ads and use no analytics trackers. If you turn on Google Drive sync, your data is saved to a single file in <em>your own</em> Google Drive, which only you control.</p>
+
+    <h2>1. Who we are</h2>
+    <p>Tally — Expense Tracker ("Tally", "the app") is a free income and expense tracking app developed by <strong>Grashie Technologix (SMC-Pvt.) Ltd.</strong>, Johar Town, Lahore, Pakistan (<a href="https://grashietechnologix.com/">grashietechnologix.com</a>). The app is available at <a href="https://muhammadsajjad-ca-ai.github.io/tally-expense-tracker/">muhammadsajjad-ca-ai.github.io/tally-expense-tracker</a>.</p>
+
+    <h2>2. Information you enter</h2>
+    <p>You can enter accounts and banks, balances, transactions, descriptions, categories, budgets, tags, receipt photos, an optional profile name and goal, and your app settings. You also create a 4-digit PIN.</p>
+    <ul>
+      <li>All of this is stored <strong>only in your browser's storage on your device</strong> (IndexedDB and local storage).</li>
+      <li>Your PIN is never stored as plain text. Only a salted SHA-256 hash of it is kept, on your device.</li>
+      <li>We do not receive, see or keep a copy of this information.</li>
+    </ul>
+
+    <h2>3. Google Drive sync (optional)</h2>
+    <p>If you choose <strong>Continue with Google</strong>, Tally asks Google for permission to use your Google Drive with the limited scope <code>https://www.googleapis.com/auth/drive.file</code>. This lets Tally see and change <strong>only the files Tally itself creates</strong>. It cannot see any other files in your Drive.</p>
+    <ul>
+      <li><strong>What is stored:</strong> one file named "Tally sync data.json" in your Google Drive, containing your Tally data (as described in section 2, including the hashed PIN) so the same data is available on your other devices.</li>
+      <li><strong>Google account details used:</strong> your name and email address (read from Google Drive) are shown in the app so you know which account is connected. They are stored only on your device.</li>
+      <li><strong>Sign-in tokens:</strong> the temporary access token from Google is kept in your browser's local storage on your device and expires after about one hour. We never see your Google password.</li>
+      <li><strong>Where the data goes:</strong> directly between your device and Google's servers. It does not pass through any server of ours, and we have no access to your Google account or Drive.</li>
+    </ul>
+    <p><strong>Google API Services User Data Policy.</strong> Tally's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. Data from Google APIs is used only to provide the sync feature you turned on; it is not used for advertising, not sold, not transferred to others, and not read by people.</p>
+
+    <h2>4. Other services the app contacts</h2>
+    <ul>
+      <li><strong>Exchange rates:</strong> if you use more than one currency, the app downloads public exchange rates from open.er-api.com / exchangerate-api.com. No personal or financial data is sent.</li>
+      <li><strong>Fonts:</strong> text fonts are loaded from Google Fonts.</li>
+      <li><strong>Hosting:</strong> the app's files are served by GitHub Pages, which may keep standard technical logs (such as IP address) as described in GitHub's privacy statement.</li>
+    </ul>
+
+    <h2>5. What we do not do</h2>
+    <ul>
+      <li>We do not sell, rent or share your data.</li>
+      <li>We do not show ads or use analytics, tracking or advertising cookies.</li>
+      <li>We do not require an account, email address or phone number to use the app.</li>
+    </ul>
+
+    <h2>6. Keeping, exporting and deleting your data</h2>
+    <ul>
+      <li><strong>Export:</strong> you can export your data at any time (JSON, CSV, Excel and PDF) from the app.</li>
+      <li><strong>Delete on a device:</strong> use the app's option to erase all data, or clear the site's data in your browser. Uninstalling the app may also remove it.</li>
+      <li><strong>Stop Google sync:</strong> tap <em>Disconnect</em> in the app. To delete the synced copy, delete "Tally sync data.json" from your Google Drive. To remove Tally's access completely, visit <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+    </ul>
+
+    <h2>7. Security</h2>
+    <p>Your data stays on your device, protected by your PIN, and Google Drive sync uses Google's encrypted (HTTPS) connections. No method of storage is perfectly secure, so please keep your device locked and export backups regularly.</p>
+
+    <h2>8. Children</h2>
+    <p>Tally is not directed to children under 13, and we do not knowingly collect information from children.</p>
+
+    <h2>9. Changes to this policy</h2>
+    <p>If we change this policy, we will update this page and the effective date above.</p>
+
+    <h2>10. Contact</h2>
+    <p>Questions about privacy: <a href="mailto:grashietechnologix@gmail.com">grashietechnologix@gmail.com</a> · Grashie Technologix, Johar Town, Lahore, Pakistan · <a href="https://grashietechnologix.com/">grashietechnologix.com</a></p>
+  </div>
+</main>
+
+<footer>
+  <a href="./">Open Tally — Expense Tracker</a> · Developed by <a href="https://grashietechnologix.com/">Grashie Technologix</a>
+</footer>
+</body>
+</html>
