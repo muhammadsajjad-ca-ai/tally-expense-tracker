@@ -1568,6 +1568,42 @@ export default function App() {
         recentIncomeCategories={data.settings.recentIncomeCategories}
         recentAmounts={data.settings.recentAmounts}
         recentTransactions={data.transactions.slice(0, 300)}
+        defaultCountry={data.settings.countryCode || 'PK'}
+        onAddAccount={(acc) => {
+          const id = `acc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          const iconMap: Record<AccountType, string> = {
+            bank: 'building-2',
+            cash: 'banknote',
+            wallet: 'wallet',
+            card: 'credit-card',
+            savings: 'piggy-bank',
+            investment: 'trending-up',
+            crypto: 'coins',
+          };
+          commit((prev) => ({
+            ...prev,
+            accounts: [
+              ...prev.accounts,
+              {
+                id,
+                name: acc.name,
+                bankId: acc.bankId,
+                bankLabel: acc.bankLabel,
+                countryCode: acc.countryCode,
+                type: acc.type,
+                currency: acc.currency,
+                initialBalance: acc.startingBalance,
+                color: acc.color,
+                icon: iconMap[acc.type] ?? 'wallet',
+                archived: false,
+                order: prev.accounts.length,
+                createdAt: Date.now(),
+              },
+            ],
+          }));
+          showNotice(`${acc.name} added.`);
+          return id;
+        }}
         onClose={() => {
           setQuickAddOpen(false);
           setEditingTx(null);

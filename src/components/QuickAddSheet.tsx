@@ -23,6 +23,7 @@ import { formatMoney, getCurrencyMeta } from '../data/currencies';
 import { convertCurrency } from '../utils/fx';
 import { suggestCategoryForNote, todayISO } from '../utils/finance';
 import { CategoryIcon } from './CategoryIcon';
+import { AddAccountInline, type NewAccountInput } from './AddAccountInline';
 
 /** Shift a YYYY-MM-DD date by whole days (local time). */
 function shiftISODate(iso: string, days: number): string {
@@ -49,6 +50,9 @@ interface QuickAddSheetProps {
   recentAmounts: number[];
   /** Past transactions, used to suggest recent descriptions. */
   recentTransactions?: Transaction[];
+  /** Create a new bank/cash account from the form; returns its id. */
+  onAddAccount?: (acc: NewAccountInput) => string;
+  defaultCountry?: string;
   onClose: () => void;
   onSave: (tx: Omit<Transaction, 'id' | 'createdAt'>, editingId?: string) => void;
   onDelete?: (id: string) => void;
@@ -102,6 +106,8 @@ export function QuickAddSheet({
   recentIncomeCategories,
   recentAmounts,
   recentTransactions = [],
+  onAddAccount,
+  defaultCountry = 'PK',
   onClose,
   onSave,
   onDelete,
@@ -130,6 +136,10 @@ export function QuickAddSheet({
   const [splits, setSplits] = useState<TransactionSplit[]>([]);
 
   const [error, setError] = useState('');
+  const [addingAccount, setAddingAccount] = useState(false);
+  useEffect(() => {
+    if (!open) setAddingAccount(false);
+  }, [open]);
 
   const noteSuggestions = useMemo(() => {
     const seen = new Set<string>();
@@ -208,7 +218,10 @@ export function QuickAddSheet({
     setManualCategoryPicked(false);
     setSplitMode(false);
     setSplits([]);
-  }, [open, initialType, editingTransaction, accounts, activeAccounts, categories, displayCurrency, recentExpenseCategories, recentIncomeCategories]);
+    // Reset only when the sheet opens (or switches what it edits), not when the account or
+    // category lists change, so adding a new bank mid-entry keeps what was typed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initialType, editingTransaction]);
 
   const handleAccountChange = (newAccId: string) => {
     setAccountId(newAccId);
@@ -857,6 +870,32 @@ export function QuickAddSheet({
                     </option>
                   ))}
                 </select>
+                {onAddAccount &&
+                  (addingAccount ? (
+                    <div className="mt-2">
+                      <AddAccountInline
+                        defaultCountry={defaultCountry}
+                        defaultCurrency={txCurrency}
+                        onCancel={() => setAddingAccount(false)}
+                        onAdd={(acc) => {
+                          const id = onAddAccount(acc);
+                          setAddingAccount(false);
+                          setAccountId(id);
+                          if (!editingTransaction) setTxCurrency(acc.currency);
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setAddingAccount(true)}
+                      data-testid="add-account-open"
+                      className="mt-2 w-full min-h-[38px] px-3 rounded-xl border border-dashed border-[var(--color-primary)]/50 tally-text-primary text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[var(--color-primary-soft)]/40"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add new bank or cash
+                    </button>
+                  ))}
               </div>
             )}
           </div>
