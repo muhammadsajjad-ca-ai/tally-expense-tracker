@@ -65,14 +65,8 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { WelcomeGate } from './components/WelcomeGate';
 import { DevelopedBy } from './components/DevelopedBy';
 
-const WELCOME_KEY = 'tally-welcome-seen';
-function hasSeenWelcomeThisSession(): boolean {
-  try {
-    return sessionStorage.getItem(WELCOME_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
+/** Re-lock (ask for the PIN again) when the app comes back after being in the background this long. */
+const RELOCK_AFTER_MS = 30 * 1000;
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -80,14 +74,13 @@ export default function App() {
   const [data, setData] = useState<AppData | null>(null);
   const [loading, setLoading] = useState(true);
   const [locked, setLocked] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(() => !hasSeenWelcomeThisSession());
+  // First-time welcome screen (before setup). Returning users go straight to the PIN login.
+  const [showWelcome, setShowWelcome] = useState(true);
   const enterApp = useCallback(() => {
-    try {
-      sessionStorage.setItem(WELCOME_KEY, '1');
-    } catch {}
     setShowWelcome(false);
     window.scrollTo(0, 0);
   }, []);
+  const hiddenAtRef = useRef<number | null>(null);
 
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [moreSection, setMoreSection] = useState<MoreSection>('menu');
@@ -186,7 +179,8 @@ export default function App() {
 
       if (!mounted) return;
       setData(loaded);
-      setLocked(Boolean(loaded.settings.lockEnabled && loaded.settings.pinHash));
+      // Every open requires the PIN login (PIN is mandatory for all users).
+      setLocked(Boolean(loaded.settings.pinHash));
       setLoading(false);
 
       // Handle PWA home-screen shortcut actions
@@ -202,6 +196,32 @@ export default function App() {
     })();
     return () => {
       mounted = false;
+    };
+  }, []);
+
+  // Ask for the PIN again when the app returns from the background (e.g. reopened from the home screen).
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAtRef.current = Date.now();
+        return;
+      }
+      const hiddenAt = hiddenAtRef.current;
+      hiddenAtRef.current = null;
+      if (hiddenAt !== null && Date.now() - hiddenAt >= RELOCK_AFTER_MS) {
+        // Only takes effect once a PIN exists (render checks pinHash before the lock state).
+        setLocked(true);
+      }
+    };
+    const onPageShow = (e: PageTransitionEvent) => {
+      // Restored from the back/forward cache: treat as a fresh open.
+      if (e.persisted) setLocked(true);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pageshow', onPageShow);
     };
   }, []);
 
@@ -702,21 +722,49 @@ export default function App() {
     );
   }
 
-  if (showWelcome) {
-    return <WelcomeGate profileName={data.settings.profileName} onEnter={enterApp} />;
+  if (!data.settings.hasCompletedOnboarding) {
+    if (showWelcome) {
+      return <WelcomeGate onEnter={enterApp} />;
+    }
+    return <OnboardingView onComplete={handleOnboardingComplete} />;
   }
 
-  if (!data.settings.hasCompletedOnboarding) {
-    return <OnboardingView onComplete={handleOnboardingComplete} />;
+  // Mandatory PIN: anyone without one (new or existing users) must create it before using the app.
+  if (!data.settings.pinHash || !data.settings.pinSalt) {
+    return (
+      <LockScreen
+        mode="setup"
+        profileName={data.settings.profileName}
+        onUnlock={() => setLocked(false)}
+        onPinCreated={(hash, salt) => {
+          commit((prev) => ({
+            ...prev,
+            settings: { ...prev.settings, lockEnabled: true, pinHash: hash, pinSalt: salt },
+          }));
+          setLocked(false);
+          window.scrollTo(0, 0);
+          showNotice('PIN created. You will log in with it every time you open Tally.');
+        }}
+      />
+    );
   }
 
   if (locked) {
     return (
       <LockScreen
+        mode="unlock"
         pinHash={data.settings.pinHash}
         pinSalt={data.settings.pinSalt}
         biometricEnabled={Boolean(data.settings.biometricCredentialId)}
-        onUnlock={() => setLocked(false)}
+        profileName={data.settings.profileName}
+        onUnlock={() => {
+          setLocked(false);
+          window.scrollTo(0, 0);
+        }}
+        onResetApp={async () => {
+          await wipeAllData();
+          window.location.reload();
+        }}
       />
     );
   }
@@ -844,6 +892,8 @@ export default function App() {
               {t(lang, 'appName')}
             </span>
           </div>
+          <div className="flex items-center gap-1.5">
+          <PWAInstallButton compact />
           <button
             type="button"
             onClick={toggleQuickTheme}
@@ -852,6 +902,7 @@ export default function App() {
           >
             {isDarkActive ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
+          </div>
         </header>
 
         <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 md:py-8 pb-28 md:pb-10 overflow-x-hidden">

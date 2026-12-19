@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CalendarDays,
   Camera,
   ChevronDown,
   ChevronUp,
@@ -23,6 +24,15 @@ import { formatMoney, getCurrencyMeta } from '../data/currencies';
 import { convertCurrency } from '../utils/fx';
 import { suggestCategoryForNote, todayISO } from '../utils/finance';
 import { CategoryIcon } from './CategoryIcon';
+
+/** Shift a YYYY-MM-DD date by whole days (local time). */
+function shiftISODate(iso: string, days: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + days);
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getDate()).padStart(2, '0');
+  return `${dt.getFullYear()}-${mm}-${dd}`;
+}
 
 interface QuickAddSheetProps {
   open: boolean;
@@ -691,8 +701,46 @@ export function QuickAddSheet({
             </div>
           )}
 
-          {/* Account + Date */}
-          <div className="grid grid-cols-2 gap-2">
+          {/* Date: always visible, with quick picks */}
+          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="qa-date" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text)]">
+                <CalendarDays className="w-4 h-4 tally-text-primary" />
+                Date
+              </label>
+              <div className="flex gap-1.5">
+                {[
+                  { label: 'Today', value: todayISO() },
+                  { label: 'Yesterday', value: shiftISODate(todayISO(), -1) },
+                ].map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => setDate(opt.value)}
+                    aria-pressed={date === opt.value}
+                    className={`min-h-[30px] px-2.5 rounded-lg text-[11px] font-semibold transition-colors ${
+                      date === opt.value
+                        ? 'tally-btn-primary'
+                        : 'border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <input
+              id="qa-date"
+              type="date"
+              value={date}
+              onChange={(e) => e.target.value && setDate(e.target.value)}
+              className="mt-2 w-full min-h-[44px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-sm font-medium"
+              data-testid="qa-date"
+            />
+          </div>
+
+          {/* Account */}
+          <div className="grid grid-cols-1 gap-2">
             {type !== 'transfer' && (
               <div>
                 <label htmlFor="qa-account" className="sr-only">Account</label>
@@ -710,16 +758,6 @@ export function QuickAddSheet({
                 </select>
               </div>
             )}
-            <div className={type === 'transfer' ? 'col-span-2' : ''}>
-              <label htmlFor="qa-date" className="sr-only">Date</label>
-              <input
-                id="qa-date"
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs font-medium font-mono"
-              />
-            </div>
           </div>
 
           <div className="flex items-center gap-2">

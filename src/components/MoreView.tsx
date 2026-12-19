@@ -317,7 +317,7 @@ export function MoreView({
     const { hash, salt } = await hashPin(newPin);
     onUpdateSettings({ lockEnabled: true, pinHash: hash, pinSalt: salt });
     setNewPin('');
-    onNotify('4-digit PIN lock enabled.');
+    onNotify('PIN changed. Use the new PIN next time you log in.');
   };
 
   const handleEnableBiometric = async () => {
@@ -887,21 +887,9 @@ export function MoreView({
                     App lock (PIN &amp; Biometrics)
                   </h3>
                   <p className="text-xs text-[var(--color-text-secondary)]">
-                    {data.settings.lockEnabled ? 'Enabled — Tally locks when reopened.' : 'Disabled'}
+                    Always on: you log in with your PIN every time Tally opens.
                   </p>
                 </div>
-                {data.settings.lockEnabled && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onUpdateSettings({ lockEnabled: false, pinHash: undefined, pinSalt: undefined });
-                      onNotify('App lock disabled.');
-                    }}
-                    className="min-h-[36px] px-3 rounded-lg text-xs font-semibold text-[var(--color-expense-text)] hover:bg-[var(--color-expense-soft)]"
-                  >
-                    Disable
-                  </button>
-                )}
               </div>
 
               <form onSubmit={handleSetPin} className="flex gap-2">
@@ -911,14 +899,14 @@ export function MoreView({
                   maxLength={4}
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  placeholder="4-digit PIN"
+                  placeholder="New 4-digit PIN"
                   className="flex-1 min-h-[42px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm font-mono tracking-widest"
                 />
                 <button
                   type="submit"
                   className="min-h-[42px] px-4 rounded-xl tally-btn-primary tally-press text-xs font-semibold"
                 >
-                  {data.settings.lockEnabled ? 'Change PIN' : 'Enable PIN'}
+                  Change PIN
                 </button>
               </form>
 
@@ -1123,6 +1111,9 @@ export function MoreView({
           {t(lang, 'offlineNote')}
         </p>
         <DevelopedBy className="mt-1" />
+        <div className="mt-3 md:hidden">
+          <PWAInstallButton />
+        </div>
       </div>
 
       {/* Quick language switcher right on More */}
