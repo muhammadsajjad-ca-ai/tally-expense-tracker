@@ -661,7 +661,7 @@ export default function App() {
         type: acc.type,
         currency: config.currency,
         initialBalance: acc.startingBalance,
-        color: acc.bankColor || '#0F766E',
+        color: acc.bankColor || '#4F46E5',
         icon: iconMap[acc.type],
         archived: false,
         order: i,

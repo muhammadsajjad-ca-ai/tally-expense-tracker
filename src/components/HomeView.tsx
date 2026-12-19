@@ -140,10 +140,7 @@ export function HomeView({
 
   const showStaleRates =
     perCurrency.length > 1 && isRatesStale(settings.ratesUpdatedAt);
-  const showBackupReminder =
-    !settings.isSampleData &&
-    transactions.length > 0 &&
-    isBackupOverdue(settings.lastManualBackupAt);
+  const showBackupReminder = false;
 
   const displayName = getProfileDisplayName(settings);
   const greeting = getGreeting(

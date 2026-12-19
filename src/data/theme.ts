@@ -23,7 +23,7 @@ export const ACCENT_OPTIONS: {
   swatchLight: string;
   swatchDark: string;
 }[] = [
-  { id: 'teal', labelEn: 'Teal', labelUr: 'ٹیل', swatchLight: '#0F766E', swatchDark: '#2DD4BF' },
+  { id: 'teal', labelEn: 'Indigo', labelUr: 'انڈیگو', swatchLight: '#4F46E5', swatchDark: '#A5B4FC' },
   { id: 'blue', labelEn: 'Blue', labelUr: 'نیلا', swatchLight: '#1D4ED8', swatchDark: '#60A5FA' },
   { id: 'purple', labelEn: 'Purple', labelUr: 'جامنی', swatchLight: '#6D28D9', swatchDark: '#A78BFA' },
   { id: 'rose', labelEn: 'Rose', labelUr: 'گلابی', swatchLight: '#BE123C', swatchDark: '#FB7185' },

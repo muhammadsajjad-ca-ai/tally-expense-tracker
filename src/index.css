@@ -15,14 +15,14 @@
 }
 
 :root {
-  /* Light Mode — Warm, trustworthy fintech palette */
-  --color-primary: #0F766E;
-  --color-primary-hover: #115E59;
-  --color-primary-soft: #CCFBF1;
-  --color-primary-text: #115E59;
+  /* Light Mode — Royal indigo & violet (default) */
+  --color-primary: #4F46E5;
+  --color-primary-hover: #4338CA;
+  --color-primary-soft: #E0E7FF;
+  --color-primary-text: #3730A3;
   --color-on-primary: #FFFFFF;
-  --hero-gradient: linear-gradient(135deg, #0F766E 0%, #0D6E68 58%, #14B8A6 100%);
-  --hero-scrim: linear-gradient(90deg, rgba(4, 47, 46, 0.24) 0%, rgba(4, 47, 46, 0.08) 65%, rgba(4, 47, 46, 0) 100%);
+  --hero-gradient: linear-gradient(135deg, #1E1B4B 0%, #3730A3 38%, #6D28D9 78%, #A21CAF 100%);
+  --hero-scrim: linear-gradient(90deg, rgba(30, 27, 75, 0.28) 0%, rgba(30, 27, 75, 0.08) 65%, rgba(30, 27, 75, 0) 100%);
 
   --color-accent: #F59E0B;
   --color-income: #16A34A;
@@ -31,11 +31,11 @@
   --color-expense: #E11D48;
   --color-expense-text: #BE123C;
   --color-expense-soft: #FFE4E6;
-  --color-transfer: #6366F1;
-  --color-transfer-text: #4338CA;
-  --color-transfer-soft: #E0E7FF;
+  --color-transfer: #0284C7;
+  --color-transfer-text: #0369A1;
+  --color-transfer-soft: #E0F2FE;
 
-  --color-bg: #F7F9FA;
+  --color-bg: #F6F7FB;
   --color-surface: #FFFFFF;
   --color-surface-elevated: #FFFFFF;
   --color-border: #E5E7EB;
@@ -60,12 +60,12 @@
 
 html.dark {
   /* Dark Mode — Soft midnight slate (reduced glare on greens/reds) */
-  --color-primary: #2DD4BF;
-  --color-primary-hover: #14B8A6;
-  --color-primary-soft: #134E4A;
-  --color-primary-text: #5EEAD4;
-  --color-on-primary: #042F2E;
-  --hero-gradient: linear-gradient(135deg, #134E4A 0%, #115E59 55%, #0F766E 100%);
+  --color-primary: #A5B4FC;
+  --color-primary-hover: #818CF8;
+  --color-primary-soft: #272463;
+  --color-primary-text: #C7D2FE;
+  --color-on-primary: #1E1B4B;
+  --hero-gradient: linear-gradient(135deg, #1E1B4B 0%, #312E81 45%, #5B21B6 85%, #86198F 100%);
   --hero-scrim: linear-gradient(90deg, rgba(2, 6, 23, 0.18) 0%, rgba(2, 6, 23, 0) 75%);
 
   --color-accent: #FBBF24;
@@ -75,9 +75,9 @@ html.dark {
   --color-expense: #FB7185;
   --color-expense-text: #FB7185;
   --color-expense-soft: rgba(251, 113, 133, 0.14);
-  --color-transfer: #818CF8;
-  --color-transfer-text: #A5B4FC;
-  --color-transfer-soft: rgba(129, 140, 248, 0.15);
+  --color-transfer: #38BDF8;
+  --color-transfer-text: #7DD3FC;
+  --color-transfer-soft: rgba(56, 189, 248, 0.15);
 
   --color-bg: #0B1220;
   --color-surface: #111A2C;

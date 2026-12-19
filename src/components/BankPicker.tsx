@@ -88,7 +88,7 @@ export function BankPicker({ defaultCountry, selectedBankId, onSelect }: BankPic
               bankId: undefined,
               bankLabel: undefined,
               name: '',
-              color: '#0F766E',
+              color: '#4F46E5',
               type: 'bank',
               countryCode: defaultCountry,
               isCustom: true,

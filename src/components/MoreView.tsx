@@ -442,13 +442,6 @@ export function MoreView({
               </p>
             </div>
 
-            {isBackupOverdue(data.settings.lastManualBackupAt) && (
-              <div className="px-4 py-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 flex items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>{t(lang, 'backupReminder')}</span>
-              </div>
-            )}
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Export */}
               <div className="tally-card p-5 space-y-3">
@@ -541,7 +534,7 @@ export function MoreView({
                 <button
                   type="button"
                   onClick={() => csvFileRef.current?.click()}
-                  className="w-full min-h-[42px] px-3 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/30 text-teal-800 dark:text-teal-300 text-xs font-semibold inline-flex items-center justify-center gap-2"
+                  className="w-full min-h-[42px] px-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-300 text-xs font-semibold inline-flex items-center justify-center gap-2"
                 >
                   <Upload className="w-4 h-4" /> Import CSV with column mapping
                 </button>

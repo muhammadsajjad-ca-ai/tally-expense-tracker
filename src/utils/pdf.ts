@@ -54,7 +54,7 @@ export function exportMonthlyPDFReport(params: {
   const fm = (v: number) => formatMoney(v, displayCurrency);
 
   // Header band
-  doc.setFillColor(15, 118, 110);
+  doc.setFillColor(67, 56, 202);
   doc.rect(0, 0, 210, 30, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
@@ -248,7 +248,7 @@ export function exportMonthlyPDFReport(params: {
     doc.setTextColor(148, 163, 184);
     doc.text(`Generated offline by Tally — Expense Tracker  ·  Page ${p} of ${pageCount}`, 15, 290);
     const credit = `${DEVELOPER_CREDIT}  ·  ${DEVELOPER_DOMAIN}`;
-    doc.setTextColor(15, 118, 110);
+    doc.setTextColor(79, 70, 229);
     const w = doc.getTextWidth(credit);
     doc.textWithLink(credit, 195 - w, 290, { url: DEVELOPER_URL });
   }

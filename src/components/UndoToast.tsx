@@ -87,7 +87,7 @@ export function UndoToast({
             <button
               type="button"
               onClick={onUndo}
-              className="inline-flex items-center gap-1 font-semibold text-teal-300 dark:text-teal-700 hover:underline min-h-[32px] px-1"
+              className="inline-flex items-center gap-1 font-semibold text-indigo-300 dark:text-indigo-700 hover:underline min-h-[32px] px-1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Undo

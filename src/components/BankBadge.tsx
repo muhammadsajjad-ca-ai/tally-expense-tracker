@@ -41,7 +41,7 @@ export function BankBadge({ bankId, name, color, icon, size = 'md' }: BankBadgeP
   return (
     <span
       className={`${box} inline-flex items-center justify-center shrink-0 font-display font-bold tracking-tight text-white select-none`}
-      style={{ backgroundColor: color || '#0F766E' }}
+      style={{ backgroundColor: color || '#4F46E5' }}
       aria-hidden="true"
     >
       {getInitials(name)}

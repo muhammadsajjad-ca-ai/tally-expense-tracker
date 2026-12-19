@@ -918,7 +918,7 @@ export function CategoriesManager({
                       editing.icon === name ? 'bg-[var(--color-primary-soft)] ring-1 ring-[var(--color-primary)]' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                     }`}
                   >
-                    <CategoryIcon icon={name} color={editing.color ?? '#0F766E'} size="sm" />
+                    <CategoryIcon icon={name} color={editing.color ?? '#4F46E5'} size="sm" />
                   </button>
                 ))}
               </div>
