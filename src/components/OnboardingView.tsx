@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronLeft, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, Plus, Search, ShieldCheck, X } from 'lucide-react';
 import { CURRENCIES } from '../data/currencies';
 import { COUNTRIES } from '../data/banks';
 import { DEFAULT_CATEGORIES } from '../data/seed';
@@ -10,17 +10,21 @@ import { BankPicker } from './BankPicker';
 import { FlagBadge } from './FlagBadge';
 import { DevelopedBy } from './DevelopedBy';
 
+export interface OnboardingAccount {
+  name: string;
+  type: AccountType;
+  bankId?: string;
+  bankLabel?: string;
+  bankColor?: string;
+  startingBalance: number;
+}
+
 interface OnboardingViewProps {
   onComplete: (config: {
     language: AppLanguage;
     countryCode: string;
     currency: CurrencyCode;
-    accountName: string;
-    accountType: AccountType;
-    bankId?: string;
-    bankLabel?: string;
-    bankColor?: string;
-    startingBalance: number;
+    accounts: OnboardingAccount[];
     selectedCategoryIds: string[];
     loadSample: boolean;
     profileName?: string;
@@ -43,6 +47,8 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
   const [bankLabel, setBankLabel] = useState<string | undefined>('HBL');
   const [bankColor, setBankColor] = useState('#008269');
   const [balanceInput, setBalanceInput] = useState('50000');
+  const [addedAccounts, setAddedAccounts] = useState<OnboardingAccount[]>([]);
+  const [pickerKey, setPickerKey] = useState(0);
 
   const [selectedCats, setSelectedCats] = useState<Set<string>>(
     () => new Set(DEFAULT_CATEGORIES.map((c) => c.id))
@@ -74,18 +80,48 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
     } catch {}
   };
 
-  const finish = (loadSample: boolean) => {
+  const currentFormAccount = (): OnboardingAccount | null => {
+    const name = accountName.trim();
+    if (!name) return null;
     const parsed = Number.parseFloat(balanceInput.replace(/,/g, ''));
-    onComplete({
-      language,
-      countryCode,
-      currency,
-      accountName: accountName.trim() || 'Main Account',
-      accountType,
+    return {
+      name,
+      type: accountType,
       bankId,
       bankLabel,
       bankColor,
       startingBalance: Number.isFinite(parsed) ? parsed : 0,
+    };
+  };
+
+  const addCurrentAccount = () => {
+    const acc = currentFormAccount();
+    if (!acc) return;
+    setAddedAccounts((prev) => [...prev, acc]);
+    // Clear the form for the next bank
+    setAccountName('');
+    setBalanceInput('');
+    setBankId(undefined);
+    setBankLabel(undefined);
+    setAccountType('bank');
+    setBankColor('#0F766E');
+    setPickerKey((k) => k + 1);
+  };
+
+  const finalAccounts = (): OnboardingAccount[] => {
+    const pending = currentFormAccount();
+    const list = pending ? [...addedAccounts, pending] : [...addedAccounts];
+    return list.length > 0
+      ? list
+      : [{ name: 'Main Account', type: 'bank', startingBalance: 0, bankColor: '#0F766E' }];
+  };
+
+  const finish = (loadSample: boolean) => {
+    onComplete({
+      language,
+      countryCode,
+      currency,
+      accounts: finalAccounts(),
       selectedCategoryIds: Array.from(selectedCats),
       loadSample,
       profileName: profileName.trim().slice(0, 60),
@@ -281,14 +317,46 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
               </button>
               <div>
                 <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                  {language === 'ur' ? 'پہلا بینک یا اکاؤنٹ شامل کریں' : 'Add your first account'}
+                  {language === 'ur' ? 'اپنے بینک اور اکاؤنٹس شامل کریں' : 'Add your banks & accounts'}
                 </h1>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                  Pick from banks &amp; wallets in your country or enter a custom name.
+                  Add as many as you use: salary bank, savings, cash, mobile wallet. You can add more later too.
                 </p>
               </div>
 
+              {addedAccounts.length > 0 && (
+                <div className="space-y-2" data-testid="onb-account-list">
+                  <p className="text-xs font-semibold text-[var(--color-text)]">
+                    Added ({addedAccounts.length})
+                  </p>
+                  {addedAccounts.map((a, i) => (
+                    <div
+                      key={`${a.name}-${i}`}
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]"
+                    >
+                      <span className="w-3 h-3 rounded-full shrink-0" style={{ background: a.bankColor || '#0F766E' }} />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold truncate">{a.name}</p>
+                        <p className="text-[11px] text-[var(--color-text-secondary)] font-mono">
+                          {currency} {a.startingBalance.toLocaleString()}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${a.name}`}
+                        onClick={() => setAddedAccounts((prev) => prev.filter((_, j) => j !== i))}
+                        className="min-w-[36px] min-h-[36px] rounded-lg inline-flex items-center justify-center text-[var(--color-text-secondary)] hover:bg-[var(--color-bg)]"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                  <p className="pt-1 text-xs font-semibold text-[var(--color-text)]">Add another (optional)</p>
+                </div>
+              )}
+
               <BankPicker
+                key={pickerKey}
                 defaultCountry={countryCode}
                 selectedBankId={bankId}
                 onSelect={(sel) => {
@@ -332,10 +400,24 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
 
               <button
                 type="button"
+                onClick={addCurrentAccount}
+                disabled={!accountName.trim()}
+                data-testid="onb-add-account"
+                className="w-full min-h-[46px] px-5 rounded-xl border-2 border-dashed border-[var(--color-primary)]/50 tally-text-primary text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-40"
+              >
+                <Plus className="w-4 h-4" />
+                {addedAccounts.length === 0 ? 'Save & add another bank' : 'Save this one & add another'}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setStep(3)}
                 className="w-full min-h-[48px] px-5 rounded-xl tally-btn-primary text-sm font-semibold inline-flex items-center justify-center gap-2"
               >
-                Pick categories
+                {(() => {
+                  const n = addedAccounts.length + (accountName.trim() ? 1 : 0);
+                  return n > 1 ? `Continue with ${n} accounts` : 'Continue';
+                })()}
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </button>
             </div>

@@ -58,7 +58,7 @@ import { ReportsView } from './components/ReportsView';
 import { type MoreSection, MoreView } from './components/MoreView';
 import { ProfileAvatar } from './components/ProfileAvatar';
 import { QuickAddSheet } from './components/QuickAddSheet';
-import { OnboardingView } from './components/OnboardingView';
+import { OnboardingView, type OnboardingAccount } from './components/OnboardingView';
 import { LockScreen } from './components/LockScreen';
 import { UndoToast } from './components/UndoToast';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -616,12 +616,7 @@ export default function App() {
     language: AppLanguage;
     countryCode: string;
     currency: CurrencyCode;
-    accountName: string;
-    accountType: AccountType;
-    bankId?: string;
-    bankLabel?: string;
-    bankColor?: string;
-    startingBalance: number;
+    accounts: OnboardingAccount[];
     selectedCategoryIds: string[];
     loadSample: boolean;
     profileName?: string;
@@ -657,23 +652,21 @@ export default function App() {
     const usdRates = buildDefaultUsdRates();
     const next: AppData = {
       ...empty,
-      accounts: [
-        {
-          id: 'acc_primary',
-          name: config.accountName,
-          bankId: config.bankId,
-          bankLabel: config.bankLabel,
-          countryCode: config.countryCode,
-          type: config.accountType,
-          currency: config.currency,
-          initialBalance: config.startingBalance,
-          color: config.bankColor || '#0F766E',
-          icon: iconMap[config.accountType],
-          archived: false,
-          order: 0,
-          createdAt: Date.now(),
-        },
-      ],
+      accounts: config.accounts.map((acc, i) => ({
+        id: i === 0 ? 'acc_primary' : `acc_${Date.now()}_${i}`,
+        name: acc.name,
+        bankId: acc.bankId,
+        bankLabel: acc.bankLabel,
+        countryCode: config.countryCode,
+        type: acc.type,
+        currency: config.currency,
+        initialBalance: acc.startingBalance,
+        color: acc.bankColor || '#0F766E',
+        icon: iconMap[acc.type],
+        archived: false,
+        order: i,
+        createdAt: Date.now(),
+      })),
       categories: chosenCats.length >= 2 ? chosenCats : DEFAULT_CATEGORIES,
       settings: {
         ...empty.settings,
@@ -1359,6 +1352,7 @@ export default function App() {
         recentExpenseCategories={data.settings.recentExpenseCategories}
         recentIncomeCategories={data.settings.recentIncomeCategories}
         recentAmounts={data.settings.recentAmounts}
+        recentTransactions={data.transactions.slice(0, 300)}
         onClose={() => {
           setQuickAddOpen(false);
           setEditingTx(null);

@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
   Camera,
-  ChevronDown,
-  ChevronUp,
+  PencilLine,
   Delete,
   Plus,
   Sparkles,
@@ -48,6 +47,8 @@ interface QuickAddSheetProps {
   recentExpenseCategories: string[];
   recentIncomeCategories: string[];
   recentAmounts: number[];
+  /** Past transactions, used to suggest recent descriptions. */
+  recentTransactions?: Transaction[];
   onClose: () => void;
   onSave: (tx: Omit<Transaction, 'id' | 'createdAt'>, editingId?: string) => void;
   onDelete?: (id: string) => void;
@@ -100,6 +101,7 @@ export function QuickAddSheet({
   recentExpenseCategories,
   recentIncomeCategories,
   recentAmounts,
+  recentTransactions = [],
   onClose,
   onSave,
   onDelete,
@@ -121,7 +123,6 @@ export function QuickAddSheet({
   const [note, setNote] = useState('');
   const [tagsInput, setTagsInput] = useState('');
   const [receiptDataUrl, setReceiptDataUrl] = useState<string | undefined>(undefined);
-  const [showDetails, setShowDetails] = useState(false);
   const [manualCategoryPicked, setManualCategoryPicked] = useState(false);
 
   // Split transaction mode
@@ -129,6 +130,22 @@ export function QuickAddSheet({
   const [splits, setSplits] = useState<TransactionSplit[]>([]);
 
   const [error, setError] = useState('');
+
+  const noteSuggestions = useMemo(() => {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const tx of recentTransactions) {
+      if (tx.type !== type) continue;
+      if (type !== 'transfer' && tx.categoryId !== categoryId) continue;
+      const n = tx.note?.trim();
+      if (!n || seen.has(n.toLowerCase())) continue;
+      if (note.trim() && n.toLowerCase() === note.trim().toLowerCase()) continue;
+      seen.add(n.toLowerCase());
+      out.push(n);
+      if (out.length >= 4) break;
+    }
+    return out;
+  }, [recentTransactions, type, categoryId, note]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const activeCategories = useMemo(() => {
@@ -169,14 +186,6 @@ export function QuickAddSheet({
       const hasSplits = Boolean(editingTransaction.splits && editingTransaction.splits.length > 0);
       setSplitMode(hasSplits);
       setSplits(hasSplits ? editingTransaction.splits! : []);
-      setShowDetails(
-        Boolean(
-          editingTransaction.subcategory ||
-            editingTransaction.tags.length > 0 ||
-            editingTransaction.receiptDataUrl ||
-            hasSplits
-        )
-      );
       return;
     }
 
@@ -199,7 +208,6 @@ export function QuickAddSheet({
     setManualCategoryPicked(false);
     setSplitMode(false);
     setSplits([]);
-    setShowDetails(false);
   }, [open, initialType, editingTransaction, accounts, activeAccounts, categories, displayCurrency, recentExpenseCategories, recentIncomeCategories]);
 
   const handleAccountChange = (newAccId: string) => {
@@ -701,6 +709,99 @@ export function QuickAddSheet({
             </div>
           )}
 
+          {/* Details: description and optional extras, right after the category */}
+          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-2.5 space-y-2.5" data-testid="qa-details">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="qa-note" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text)]">
+                <PencilLine className="w-4 h-4 tally-text-primary" />
+                {type === 'income' ? 'Income details' : type === 'transfer' ? 'Transfer details' : 'Expense details'}
+              </label>
+              <span className="text-[10px] text-[var(--color-text-secondary)]">Optional</span>
+            </div>
+            <textarea
+              id="qa-note"
+              rows={2}
+              value={note}
+              maxLength={300}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={
+                type === 'income'
+                  ? 'Description, e.g. December salary, payment from client'
+                  : type === 'transfer'
+                    ? 'Description, e.g. moved to savings'
+                    : 'Description, e.g. lunch with team at KFC'
+              }
+              className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-sm leading-snug resize-none placeholder:text-[var(--color-text-secondary)]"
+              data-testid="qa-note"
+            />
+
+            {noteSuggestions.length > 0 && (
+              <div className="flex flex-wrap gap-1.5" aria-label="Recent descriptions">
+                {noteSuggestions.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setNote(n)}
+                    className="max-w-full truncate min-h-[28px] px-2.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[11px] text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {type !== 'transfer' && !splitMode && selectedCategory && selectedCategory.subcategories.length > 0 && (
+              <div>
+                <p className="text-[11px] font-medium text-[var(--color-text-secondary)] mb-1">Type (optional)</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedCategory.subcategories.map((sub) => (
+                    <button
+                      key={sub}
+                      type="button"
+                      aria-pressed={subcategory === sub}
+                      onClick={() => setSubcategory(subcategory === sub ? '' : sub)}
+                      className={`min-h-[30px] px-2.5 rounded-lg text-[11px] font-semibold transition-colors ${
+                        subcategory === sub
+                          ? 'tally-btn-primary'
+                          : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
+                      }`}
+                    >
+                      {sub}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                aria-label="Tags"
+                value={tagsInput}
+                onChange={(e) => setTagsInput(e.target.value)}
+                placeholder="Tags, e.g. work, family"
+                className="flex-1 min-w-[150px] min-h-[38px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-xs"
+              />
+              <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={handleReceiptPick} className="hidden" />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="min-h-[38px] px-3 rounded-xl border border-dashed border-[var(--color-border)] text-xs font-medium text-[var(--color-text)] inline-flex items-center gap-1.5 hover:border-[var(--color-primary)]/50"
+              >
+                <Camera className="w-4 h-4" />
+                {receiptDataUrl ? 'Replace receipt' : 'Receipt photo'}
+              </button>
+              {receiptDataUrl && (
+                <div className="flex items-center gap-2">
+                  <img src={receiptDataUrl} alt="Receipt preview" className="w-9 h-9 rounded-lg object-cover border border-[var(--color-border)]" />
+                  <button type="button" onClick={() => setReceiptDataUrl(undefined)} className="text-xs text-[var(--color-expense-text)] hover:underline">
+                    Remove
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Date: always visible, with quick picks */}
           <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-2.5">
             <div className="flex items-center justify-between gap-2">
@@ -760,71 +861,6 @@ export function QuickAddSheet({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <label htmlFor="qa-note" className="sr-only">Note or merchant</label>
-            <input
-              id="qa-note"
-              type="text"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Note or merchant (e.g. Coffee, Uber)"
-              className="flex-1 min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-sm placeholder:text-[var(--color-text-secondary)]"
-            />
-            <button
-              type="button"
-              onClick={() => setShowDetails((v) => !v)}
-              aria-expanded={showDetails}
-              className="min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text)] inline-flex items-center gap-1 whitespace-nowrap"
-            >
-              More
-              {showDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            </button>
-          </div>
-
-          {showDetails && (
-            <div className="space-y-2 pt-1 border-t border-[var(--color-border)]/70">
-              {type !== 'transfer' && !splitMode && selectedCategory && selectedCategory.subcategories.length > 0 && (
-                <select
-                  aria-label="Subcategory"
-                  value={subcategory}
-                  onChange={(e) => setSubcategory(e.target.value)}
-                  className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
-                >
-                  <option value="">No subcategory</option>
-                  {selectedCategory.subcategories.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              )}
-              <input
-                type="text"
-                aria-label="Tags"
-                value={tagsInput}
-                onChange={(e) => setTagsInput(e.target.value)}
-                placeholder="Tags (comma separated, e.g. work, dinner)"
-                className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-xs"
-              />
-              <div className="flex items-center gap-3">
-                <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={handleReceiptPick} className="hidden" />
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="min-h-[40px] px-3 rounded-xl border border-dashed border-[var(--color-border)] text-xs font-medium text-[var(--color-text)] inline-flex items-center gap-2 hover:border-[var(--color-primary)]/50"
-                >
-                  <Camera className="w-4 h-4" />
-                  {receiptDataUrl ? 'Replace receipt' : 'Attach receipt photo'}
-                </button>
-                {receiptDataUrl && (
-                  <div className="flex items-center gap-2">
-                    <img src={receiptDataUrl} alt="Receipt preview" className="w-9 h-9 rounded-lg object-cover border border-[var(--color-border)]" />
-                    <button type="button" onClick={() => setReceiptDataUrl(undefined)} className="text-xs text-[var(--color-expense-text)] hover:underline">
-                      Remove
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Keypad */}
