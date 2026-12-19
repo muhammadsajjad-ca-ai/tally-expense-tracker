@@ -65,6 +65,7 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { WelcomeGate } from './components/WelcomeGate';
 import { DevelopedBy } from './components/DevelopedBy';
 import { SyncCard, type SyncStatus } from './components/SyncCard';
+import { CalculatorSheet, CurrencyConverterSheet, HomeToolsRow } from './components/ToolsSheets';
 import {
   clearSync,
   downloadSyncFile,
@@ -103,6 +104,8 @@ export default function App() {
   const [sync, setSync] = useState<SyncState>(() => loadSyncState());
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [syncMsg, setSyncMsg] = useState<string | undefined>();
+  const [calcOpen, setCalcOpen] = useState(false);
+  const [fxOpen, setFxOpen] = useState(false);
   const [syncChoice, setSyncChoice] = useState<{ remote: SyncPayload; file: RemoteFile; token: string } | null>(null);
   const syncRef = useRef(sync);
   const dataRef = useRef<AppData | null>(null);
@@ -1102,14 +1105,17 @@ export default function App() {
             <HomeView
               data={data}
               belowGreeting={
-                <SyncCard
-                  sync={sync}
-                  status={syncStatus}
-                  message={syncMsg}
-                  onConnect={() => void connectGoogle()}
-                  onSyncNow={() => void syncNow(true)}
-                  onDisconnect={disconnectGoogle}
-                />
+                <div className="space-y-3">
+                  <SyncCard
+                    sync={sync}
+                    status={syncStatus}
+                    message={syncMsg}
+                    onConnect={() => void connectGoogle()}
+                    onSyncNow={() => void syncNow(true)}
+                    onDisconnect={disconnectGoogle}
+                  />
+                  <HomeToolsRow onCalculator={() => setCalcOpen(true)} onConverter={() => setFxOpen(true)} />
+                </div>
               }
               onQuickAdd={openQuickAdd}
               onEditTransaction={openEditTx}
@@ -1569,6 +1575,31 @@ export default function App() {
         onSave={handleSaveTransaction}
         onDelete={(id) => handleDeleteTransactions([id])}
       />
+
+      {calcOpen && <CalculatorSheet onClose={() => setCalcOpen(false)} />}
+      {fxOpen && (
+        <CurrencyConverterSheet
+          usdRates={data.settings.usdRates}
+          ratesUpdatedAt={data.settings.ratesUpdatedAt}
+          defaultTo={data.settings.displayCurrency || data.settings.defaultCurrency}
+          onClose={() => setFxOpen(false)}
+          onRatesFetched={(result) =>
+            commit((prev) => ({
+              ...prev,
+              settings: {
+                ...prev.settings,
+                usdRates: result.usdRates,
+                exchangeRates: syncLegacyRates(
+                  prev.settings.displayCurrency || prev.settings.defaultCurrency,
+                  result.usdRates
+                ),
+                ratesUpdatedAt: result.updatedAt,
+                ratesSource: result.source,
+              },
+            }))
+          }
+        />
+      )}
 
       {syncChoice && (
         <div
