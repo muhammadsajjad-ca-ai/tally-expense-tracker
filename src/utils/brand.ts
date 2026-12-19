@@ -10,4 +10,4 @@ export const APP_TAGLINE = 'Expense Tracker';
  * Created in Google Cloud Console with authorised JavaScript origin https://muhammadsajjad-ca-ai.github.io
  * Client IDs are public identifiers, not secrets. Leave empty to show the button without enabling it.
  */
-export const GOOGLE_CLIENT_ID = '';
+export const GOOGLE_CLIENT_ID = '169473235929-q66juf67fbqkv10f2rk84ii51hulkrad.apps.googleusercontent.com';
