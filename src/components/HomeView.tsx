@@ -50,6 +50,8 @@ interface HomeViewProps {
   onNavigateBackup: () => void;
   onNavigateProfile: () => void;
   onClearSampleData: () => void;
+  /** Shown right below the greeting (Google Drive sync card). */
+  belowGreeting?: React.ReactNode;
 }
 
 export function HomeView({
@@ -65,6 +67,7 @@ export function HomeView({
   onNavigateBackup,
   onNavigateProfile,
   onClearSampleData,
+  belowGreeting,
 }: HomeViewProps) {
   const { accounts, categories, transactions, budgets, recurring, settings } = data;
   const lang = settings.language;
@@ -187,6 +190,8 @@ export function HomeView({
           </div>
         </button>
       </div>
+
+      {belowGreeting}
 
       {/* Sample data notice */}
       {settings.isSampleData && (

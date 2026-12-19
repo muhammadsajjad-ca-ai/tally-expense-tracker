@@ -64,6 +64,23 @@ import { UndoToast } from './components/UndoToast';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { WelcomeGate } from './components/WelcomeGate';
 import { DevelopedBy } from './components/DevelopedBy';
+import { SyncCard, type SyncStatus } from './components/SyncCard';
+import {
+  clearSync,
+  downloadSyncFile,
+  findSyncFile,
+  getFileMeta,
+  getGoogleUser,
+  getToken,
+  isSyncConfigured,
+  loadSyncState,
+  preloadGoogle,
+  saveSyncState,
+  uploadSyncFile,
+  type RemoteFile,
+  type SyncPayload,
+  type SyncState,
+} from './utils/googleSync';
 
 /** Re-lock (ask for the PIN again) when the app comes back after being in the background this long. */
 const RELOCK_AFTER_MS = 30 * 1000;
@@ -81,6 +98,22 @@ export default function App() {
     window.scrollTo(0, 0);
   }, []);
   const hiddenAtRef = useRef<number | null>(null);
+
+  // ---------- Google Drive sync ----------
+  const [sync, setSync] = useState<SyncState>(() => loadSyncState());
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [syncMsg, setSyncMsg] = useState<string | undefined>();
+  const [syncChoice, setSyncChoice] = useState<{ remote: SyncPayload; file: RemoteFile; token: string } | null>(null);
+  const syncRef = useRef(sync);
+  const dataRef = useRef<AppData | null>(null);
+  const applyingRemoteRef = useRef(false);
+  const bootedRef = useRef(false);
+  const updateSync = useCallback((patch: Partial<SyncState>) => {
+    const next = { ...syncRef.current, ...patch };
+    syncRef.current = next;
+    saveSyncState(next);
+    setSync(next);
+  }, []);
 
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [moreSection, setMoreSection] = useState<MoreSection>('menu');
@@ -198,6 +231,143 @@ export default function App() {
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
+
+  useEffect(() => {
+    preloadGoogle();
+  }, []);
+
+  const applyRemote = useCallback(
+    async (payload: SyncPayload, file: RemoteFile) => {
+      const incoming = migrateAppData(payload.data);
+      applyingRemoteRef.current = true;
+      await saveAppData(incoming);
+      setData(incoming);
+      updateSync({
+        fileId: file.id,
+        lastRemoteModified: file.modifiedTime,
+        lastSyncAt: Date.now(),
+        lastLocalChangeAt: undefined,
+      });
+    },
+    [updateSync]
+  );
+
+  const pushLocal = useCallback(
+    async (token: string, fileId?: string) => {
+      const d = dataRef.current;
+      if (!d || !d.settings.hasCompletedOnboarding || d.settings.isSampleData) return;
+      const f = await uploadSyncFile(token, d, fileId ?? syncRef.current.fileId);
+      updateSync({ fileId: f.id, lastRemoteModified: f.modifiedTime, lastSyncAt: Date.now(), lastLocalChangeAt: undefined });
+    },
+    [updateSync]
+  );
+
+  /** Two-way sync. `interactive` may open Google's sign-in popup (only from a tap). */
+  const syncNow = useCallback(
+    async (interactive: boolean) => {
+      if (!syncRef.current.connected) return;
+      setSyncStatus('syncing');
+      setSyncMsg(undefined);
+      try {
+        const token = await getToken(interactive, syncRef.current.email);
+        if (!token) {
+          setSyncStatus('error');
+          setSyncMsg('Tap "Sync now" to reconnect to Google.');
+          return;
+        }
+        const s = syncRef.current;
+        let meta = s.fileId ? await getFileMeta(token, s.fileId) : null;
+        if (!meta) meta = await findSyncFile(token);
+        const localDirty = Boolean(s.lastLocalChangeAt && (!s.lastSyncAt || s.lastLocalChangeAt > s.lastSyncAt));
+        const remoteChanged = Boolean(meta && meta.modifiedTime !== s.lastRemoteModified);
+        if (meta && remoteChanged) {
+          const remote = await downloadSyncFile(token, meta.id);
+          if (!localDirty || remote.savedAt > (s.lastLocalChangeAt ?? 0)) {
+            await applyRemote(remote, meta);
+          } else {
+            await pushLocal(token, meta.id);
+          }
+        } else if (!meta || localDirty) {
+          await pushLocal(token, meta?.id);
+        } else {
+          updateSync({ lastSyncAt: Date.now() });
+        }
+        setSyncStatus('idle');
+      } catch (e) {
+        setSyncStatus('error');
+        setSyncMsg(e instanceof Error ? e.message : 'Sync failed.');
+      }
+    },
+    [applyRemote, pushLocal, updateSync]
+  );
+
+  /** "Continue with Google" from the welcome screen or the Home card. */
+  const connectGoogle = useCallback(async () => {
+    if (!isSyncConfigured()) {
+      setSyncStatus('error');
+      setSyncMsg('Google sync is being switched on and will be available shortly.');
+      return;
+    }
+    setSyncStatus('syncing');
+    setSyncMsg(undefined);
+    try {
+      const token = await getToken(true);
+      if (!token) throw new Error('Google sign-in failed.');
+      const user = await getGoogleUser(token);
+      const file = await findSyncFile(token);
+      updateSync({ connected: true, email: user.email, name: user.name, fileId: file?.id });
+      const d = dataRef.current;
+      const localHasRealData = Boolean(d?.settings.hasCompletedOnboarding && !d.settings.isSampleData);
+      if (file) {
+        const remote = await downloadSyncFile(token, file.id);
+        if (!localHasRealData) {
+          await applyRemote(remote, file);
+          setShowWelcome(false);
+          if (remote.data.settings?.pinHash) setLocked(true);
+        } else {
+          setSyncChoice({ remote, file, token });
+        }
+      } else if (localHasRealData) {
+        await pushLocal(token);
+      } else {
+        // New user: continue to setup; data is uploaded once setup is done.
+        setShowWelcome(false);
+      }
+      setSyncStatus('idle');
+    } catch (e) {
+      setSyncStatus('error');
+      setSyncMsg(e instanceof Error ? e.message : 'Google sign-in failed.');
+    }
+  }, [applyRemote, pushLocal, updateSync]);
+
+  const disconnectGoogle = useCallback(() => {
+    clearSync();
+    syncRef.current = { connected: false };
+    setSync({ connected: false });
+    setSyncStatus('idle');
+    setSyncMsg(undefined);
+  }, []);
+
+  // Auto-sync a few seconds after any change on this device
+  useEffect(() => {
+    if (!data) return;
+    if (!bootedRef.current) {
+      bootedRef.current = true;
+      return;
+    }
+    if (applyingRemoteRef.current) {
+      applyingRemoteRef.current = false;
+      return;
+    }
+    if (!syncRef.current.connected || !data.settings.hasCompletedOnboarding || data.settings.isSampleData) return;
+    updateSync({ lastLocalChangeAt: Date.now() });
+    const t = window.setTimeout(() => void syncNow(false), 2500);
+    return () => window.clearTimeout(t);
+  }, [data, syncNow, updateSync]);
 
   // Ask for the PIN again when the app returns from the background (e.g. reopened from the home screen).
   useEffect(() => {
@@ -356,7 +526,7 @@ export default function App() {
       try {
         new Notification('Tally Reminder', {
           body: messages.join(' · '),
-          icon: './pwa-192x192.png',
+          icon: './pwa-192x192-v2.png',
         });
       } catch {}
       commit((prev) => ({
@@ -708,7 +878,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <img src="./icon.svg" alt="Tally" className="w-10 h-10 rounded-xl" />
+          <img src="./icon-v2.svg" alt="Tally" className="w-10 h-10 rounded-xl" />
           <p className="text-xs font-medium text-[var(--color-text-secondary)]">Loading your ledger…</p>
         </div>
       </div>
@@ -717,7 +887,14 @@ export default function App() {
 
   if (!data.settings.hasCompletedOnboarding) {
     if (showWelcome) {
-      return <WelcomeGate onEnter={enterApp} />;
+      return (
+        <WelcomeGate
+          onEnter={enterApp}
+          onGoogle={() => void connectGoogle()}
+          googleBusy={syncStatus === 'syncing'}
+          googleMessage={syncStatus === 'error' ? syncMsg : undefined}
+        />
+      );
     }
     return <OnboardingView onComplete={handleOnboardingComplete} />;
   }
@@ -753,8 +930,30 @@ export default function App() {
         onUnlock={() => {
           setLocked(false);
           window.scrollTo(0, 0);
+          if (syncRef.current.connected) void syncNow(true);
         }}
+        onResetPinWithGoogle={
+          sync.connected
+            ? async () => {
+                try {
+                  localStorage.removeItem('tally-sync-token');
+                } catch {}
+                const token = await getToken(true);
+                if (!token) throw new Error('Google sign-in failed.');
+                const user = await getGoogleUser(token);
+                if (sync.email && user.email && user.email.toLowerCase() !== sync.email.toLowerCase()) {
+                  throw new Error(`Please sign in with ${sync.email}.`);
+                }
+                commit((prev) => ({
+                  ...prev,
+                  settings: { ...prev.settings, pinHash: undefined, pinSalt: undefined },
+                }));
+                setLocked(false);
+              }
+            : undefined
+        }
         onResetApp={async () => {
+          clearSync();
           await wipeAllData();
           window.location.reload();
         }}
@@ -790,7 +989,7 @@ export default function App() {
       <aside className="hidden md:flex md:flex-col md:w-60 md:shrink-0 md:sticky md:top-0 md:h-screen border-e border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-5 no-print">
         <div className="flex items-center justify-between px-2 mb-5">
           <div className="flex items-center gap-2.5">
-            <img src="./icon.svg" alt="Tally logo" className="w-8 h-8 rounded-lg" />
+            <img src="./icon-v2.svg" alt="Tally logo" className="w-8 h-8 rounded-lg" />
             <span className="font-display font-bold text-lg tracking-tight text-[var(--color-text)]">
               {t(lang, 'appName')}
             </span>
@@ -880,7 +1079,7 @@ export default function App() {
         {/* Compact mobile-only header */}
         <header className="md:hidden px-4 pt-4 pb-1 flex items-center justify-between no-print">
           <div className="flex items-center gap-2">
-            <img src="./icon.svg" alt="Tally logo" className="w-7 h-7 rounded-lg" />
+            <img src="./icon-v2.svg" alt="Tally logo" className="w-7 h-7 rounded-lg" />
             <span className="font-display font-bold text-lg tracking-tight text-[var(--color-text)]">
               {t(lang, 'appName')}
             </span>
@@ -902,6 +1101,16 @@ export default function App() {
           {activeTab === 'home' && (
             <HomeView
               data={data}
+              belowGreeting={
+                <SyncCard
+                  sync={sync}
+                  status={syncStatus}
+                  message={syncMsg}
+                  onConnect={() => void connectGoogle()}
+                  onSyncNow={() => void syncNow(true)}
+                  onDisconnect={disconnectGoogle}
+                />
+              }
               onQuickAdd={openQuickAdd}
               onEditTransaction={openEditTx}
               onChangeDisplayCurrency={handleChangeDisplayCurrency}
@@ -1360,6 +1569,70 @@ export default function App() {
         onSave={handleSaveTransaction}
         onDelete={(id) => handleDeleteTransactions([id])}
       />
+
+      {syncChoice && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sync-choice-title"
+          data-testid="sync-choice"
+        >
+          <div className="w-full max-w-sm rounded-2xl bg-[var(--color-surface-elevated)] border border-[var(--color-border)] p-6">
+            <h2 id="sync-choice-title" className="text-lg font-semibold text-[var(--color-text)]">
+              Tally data found in your Google Drive
+            </h2>
+            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+              Your Drive already has Tally data from another device
+              {` (${syncChoice.remote.data.transactions.length} transactions, saved ${new Date(syncChoice.remote.savedAt).toLocaleString()})`}.
+              Which one do you want to keep?
+            </p>
+            <div className="mt-5 space-y-2">
+              <button
+                type="button"
+                className="w-full min-h-[46px] rounded-xl tally-btn-primary text-sm font-semibold"
+                onClick={async () => {
+                  const c = syncChoice;
+                  setSyncChoice(null);
+                  await applyRemote(c.remote, c.file);
+                  showNotice('Now using your Google Drive data. Log in with the PIN from your other device next time.');
+                }}
+              >
+                Use the Google Drive data
+              </button>
+              <button
+                type="button"
+                className="w-full min-h-[46px] rounded-xl border border-[var(--color-border)] text-sm font-semibold text-[var(--color-text)]"
+                onClick={async () => {
+                  const c = syncChoice;
+                  setSyncChoice(null);
+                  try {
+                    setSyncStatus('syncing');
+                    await pushLocal(c.token, c.file.id);
+                    setSyncStatus('idle');
+                    showNotice("This device's data is now saved to Google Drive.");
+                  } catch (e) {
+                    setSyncStatus('error');
+                    setSyncMsg(e instanceof Error ? e.message : 'Sync failed.');
+                  }
+                }}
+              >
+                Keep this device&apos;s data (replace Drive copy)
+              </button>
+              <button
+                type="button"
+                className="w-full min-h-[40px] text-xs text-[var(--color-text-secondary)] underline"
+                onClick={() => {
+                  setSyncChoice(null);
+                  disconnectGoogle();
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Undo, Friendly Personal Messages & Offline Feedback Toast */}
       <UndoToast

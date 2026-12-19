@@ -134,7 +134,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
       <div className="w-full max-w-lg mx-auto">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2.5">
-            <img src="./icon.svg" alt="Tally logo" className="w-8 h-8 rounded-lg" />
+            <img src="./icon-v2.svg" alt="Tally logo" className="w-8 h-8 rounded-lg" />
             <span className="font-display font-bold text-lg tracking-tight">
               {language === 'ur' ? 'ٹیلی' : 'Tally'}
             </span>

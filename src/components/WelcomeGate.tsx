@@ -2,17 +2,21 @@ import { useEffect } from 'react';
 import { ArrowRight, KeyRound, ShieldCheck, Wallet, PieChart, FileText } from 'lucide-react';
 import { DevelopedBy } from './DevelopedBy';
 import { PWAInstallButton } from './PWAInstallButton';
+import { ContinueWithGoogleButton } from './SyncCard';
 import { APP_TAGLINE } from '../utils/brand';
 
 interface WelcomeGateProps {
   onEnter: () => void;
+  onGoogle: () => void;
+  googleBusy?: boolean;
+  googleMessage?: string;
 }
 
 /**
  * First-time landing screen (before setup). Returning users see the PIN login screen instead.
  * There are no online accounts: all data stays on the device, protected by a PIN set during setup.
  */
-export function WelcomeGate({ onEnter }: WelcomeGateProps) {
+export function WelcomeGate({ onEnter, onGoogle, googleBusy, googleMessage }: WelcomeGateProps) {
   useEffect(() => {
     window.scrollTo(0, 0);
     const onKey = (e: KeyboardEvent) => {
@@ -34,7 +38,7 @@ export function WelcomeGate({ onEnter }: WelcomeGateProps) {
         <div className="w-full max-w-sm flex-1 flex flex-col">
           {/* Brand + actions first, so "Open" is always visible at the top without scrolling */}
           <div className="text-center">
-            <img src="./icon.svg" alt="" className="w-16 h-16 rounded-2xl mx-auto shadow-sm" />
+            <img src="./icon-v2.svg" alt="" className="w-16 h-16 rounded-2xl mx-auto shadow-sm" />
             <h1 id="welcome-title" className="mt-4 font-display text-3xl font-extrabold tracking-tight">
               Tally
             </h1>
@@ -55,6 +59,20 @@ export function WelcomeGate({ onEnter }: WelcomeGateProps) {
               Get started
               <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
             </button>
+            <div className="flex items-center gap-3 py-1 text-[11px] text-[var(--color-text-secondary)]">
+              <span className="h-px flex-1 bg-[var(--color-border)]" />
+              or
+              <span className="h-px flex-1 bg-[var(--color-border)]" />
+            </div>
+            <ContinueWithGoogleButton onClick={onGoogle} busy={googleBusy} testId="welcome-google" />
+            <p className="text-center text-[11px] text-[var(--color-text-secondary)]">
+              Sync with your Google Drive. Already use Tally on another device? This brings your data here.
+            </p>
+            {googleMessage && (
+              <p className="text-center text-xs font-medium text-[var(--color-danger-text)]" role="alert">
+                {googleMessage}
+              </p>
+            )}
             <PWAInstallButton />
             <p className="pt-1 flex items-start justify-center gap-1.5 text-xs text-[var(--color-text-secondary)]">
               <KeyRound className="w-3.5 h-3.5 mt-0.5 shrink-0" />

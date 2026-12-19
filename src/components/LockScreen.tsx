@@ -4,6 +4,7 @@ import { hashPin, verifyPin } from '../utils/crypto';
 import { APP_TAGLINE } from '../utils/brand';
 import { DevelopedBy } from './DevelopedBy';
 import { PWAInstallButton } from './PWAInstallButton';
+import { ContinueWithGoogleButton } from './SyncCard';
 
 const PIN_LENGTH = 4;
 
@@ -18,6 +19,8 @@ interface LockScreenProps {
   onPinCreated?: (hash: string, salt: string) => void;
   /** Erase all data on this device (only offered from "Forgot PIN?"). */
   onResetApp?: () => void;
+  /** When Google sync is on: sign in with Google again to set a new PIN (keeps data). */
+  onResetPinWithGoogle?: () => Promise<void>;
 }
 
 /**
@@ -33,7 +36,10 @@ export function LockScreen({
   onUnlock,
   onPinCreated,
   onResetApp,
+  onResetPinWithGoogle,
 }: LockScreenProps) {
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleError, setGoogleError] = useState('');
   const [digits, setDigits] = useState('');
   const [firstPin, setFirstPin] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -154,7 +160,7 @@ export function LockScreen({
       <div className="min-h-full flex flex-col items-center px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div className="w-full max-w-xs flex-1 text-center">
           {/* App identity */}
-          <img src="./icon.svg" alt="" className="w-14 h-14 rounded-2xl mx-auto shadow-sm" />
+          <img src="./icon-v2.svg" alt="" className="w-14 h-14 rounded-2xl mx-auto shadow-sm" />
           <p className="mt-3 font-display text-2xl font-extrabold tracking-tight">Tally</p>
           <p className="text-sm font-semibold tally-text-primary">{APP_TAGLINE}</p>
 
@@ -260,6 +266,30 @@ export function LockScreen({
             <h2 id="reset-title" className="text-lg font-semibold">
               Forgot your PIN?
             </h2>
+            {onResetPinWithGoogle && (
+              <div className="mt-3 space-y-2">
+                <p className="text-sm text-[var(--color-text-secondary)]">
+                  Sign in with the Google account you sync with to set a new PIN. Your data is kept.
+                </p>
+                <ContinueWithGoogleButton
+                  label="Set a new PIN with Google"
+                  busy={googleBusy}
+                  onClick={async () => {
+                    setGoogleBusy(true);
+                    setGoogleError('');
+                    try {
+                      await onResetPinWithGoogle();
+                    } catch (e) {
+                      setGoogleError(e instanceof Error ? e.message : 'Google sign-in failed.');
+                    } finally {
+                      setGoogleBusy(false);
+                    }
+                  }}
+                />
+                {googleError && <p className="text-xs text-[var(--color-danger-text)]">{googleError}</p>}
+                <p className="pt-2 text-xs font-semibold text-[var(--color-text)]">Or erase this device</p>
+              </div>
+            )}
             <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
               Tally has no online account, so the PIN cannot be recovered. You can reset the app,
               which <strong className="text-[var(--color-text)]">permanently erases all Tally data on this device</strong>.

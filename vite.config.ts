@@ -17,11 +17,11 @@ export default defineConfig(() => {
         manifest: false,
         includeAssets: [
           'favicon.ico',
-          'icon.svg',
-          'apple-touch-icon.png',
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
+          'icon-v2.svg',
+          'apple-touch-icon-v2.png',
+          'pwa-192x192-v2.png',
+          'pwa-512x512-v2.png',
+          'pwa-maskable-512x512-v2.png',
           'manifest.webmanifest',
         ],
         workbox: {
